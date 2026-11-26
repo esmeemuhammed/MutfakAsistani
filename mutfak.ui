@@ -18,7 +18,7 @@
     <property name="geometry">
      <rect>
       <x>10</x>
-      <y>10</y>
+      <y>20</y>
       <width>230</width>
       <height>580</height>
      </rect>
@@ -57,6 +57,192 @@ background-color: transparent;</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btnAnaSayfa">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>85</y>
+       <width>200</width>
+       <height>45</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+     </property>
+     <property name="text">
+      <string>Ana Sayfa</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btnStok">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>145</y>
+       <width>200</width>
+       <height>45</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+     </property>
+     <property name="text">
+      <string>Stok Yönetimi</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btnEksik">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>265</y>
+       <width>200</width>
+       <height>45</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+     </property>
+     <property name="text">
+      <string>Eksik Malzemeler</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btnTarifler">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>205</y>
+       <width>200</width>
+       <height>45</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+     </property>
+     <property name="text">
+      <string>Tarifler</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btnAlisveris">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>325</y>
+       <width>200</width>
+       <height>45</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+     </property>
+     <property name="text">
+      <string>Alışveriş Listesi</string>
+     </property>
+    </widget>
+    <widget class="QPushButton" name="btnIstatistik">
+     <property name="geometry">
+      <rect>
+       <x>15</x>
+       <y>380</y>
+       <width>200</width>
+       <height>45</height>
+      </rect>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+     </property>
+     <property name="text">
+      <string>İstatikler</string>
      </property>
     </widget>
    </widget>

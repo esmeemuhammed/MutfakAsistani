@@ -1,0 +1,12 @@
+
+__pycache__/
+*.pyc
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+asama*.py
+.venv/
+venv/
+.env
+.vscode/

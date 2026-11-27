@@ -757,6 +757,130 @@ background-color: transparent;</string>
        </property>
       </item>
      </widget>
+     <widget class="QPushButton" name="btnUrunEkle">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>260</y>
+        <width>155</width>
+        <height>40</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+      </property>
+      <property name="text">
+       <string>Ekle</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="btnUrunGuncelle">
+      <property name="geometry">
+       <rect>
+        <x>190</x>
+        <y>260</y>
+        <width>155</width>
+        <height>40</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+      </property>
+      <property name="text">
+       <string>Güncelle</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="btnUrunSil">
+      <property name="geometry">
+       <rect>
+        <x>360</x>
+        <y>260</y>
+        <width>115</width>
+        <height>40</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #b94a48;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #d06462;
+}
+
+QPushButton:pressed {
+    background-color: #963735;
+}</string>
+      </property>
+      <property name="text">
+       <string>Sil</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="btnUrunTemizle">
+      <property name="geometry">
+       <rect>
+        <x>530</x>
+        <y>260</y>
+        <width>155</width>
+        <height>35</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+      </property>
+      <property name="text">
+       <string>Temizle</string>
+      </property>
+     </widget>
     </widget>
     <widget class="QWidget" name="pageTarifler_2"/>
     <widget class="QWidget" name="pageEksik_2"/>

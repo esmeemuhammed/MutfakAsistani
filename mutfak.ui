@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1000</width>
-    <height>774</height>
+    <height>765</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -259,7 +259,7 @@ QPushButton:pressed {
      <string notr="true"/>
     </property>
     <property name="currentIndex">
-     <number>3</number>
+     <number>4</number>
     </property>
     <widget class="QWidget" name="pageAnaSayfa">
      <widget class="QLabel" name="lblHosgeldiniz">
@@ -1702,7 +1702,200 @@ QPushButton:pressed {
       </property>
      </widget>
     </widget>
-    <widget class="QWidget" name="pageAlisveris"/>
+    <widget class="QWidget" name="pageAlisveris">
+     <widget class="QLabel" name="lblAlisverisBaslik">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>15</y>
+        <width>670</width>
+        <height>50</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">color: #29483c;
+font-size: 26px;
+font-weight: bold;
+background-color: transparent;</string>
+      </property>
+      <property name="text">
+       <string>Alışveriş Listesi</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="lblAlisverisAciklama">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>65</y>
+        <width>670</width>
+        <height>30</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">color: #66786c;
+font-size: 15px;
+background-color: transparent;</string>
+      </property>
+      <property name="text">
+       <string>Eksik malzemelerinizi takip edin ve alışverişinizi planlayın.</string>
+      </property>
+     </widget>
+     <widget class="QTableWidget" name="tblAlisveris">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>115</y>
+        <width>670</width>
+        <height>440</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QTableWidget {
+    background-color: white;
+    color: #29483c;
+    border: 1px solid #c9d9cd;
+    border-radius: 8px;
+    gridline-color: #e8f0e9;
+    font-size: 14px;
+    selection-background-color: #638b72;
+    selection-color: white;
+}
+
+QHeaderView::section {
+    background-color: #426653;
+    color: white;
+    font-weight: bold;
+    padding: 8px;
+    border: none;
+}</string>
+      </property>
+      <property name="columnCount">
+       <number>4</number>
+      </property>
+      <attribute name="horizontalHeaderDefaultSectionSize">
+       <number>167</number>
+      </attribute>
+      <column>
+       <property name="text">
+        <string>New Column</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>Malzeme</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>Miktar</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>Durum</string>
+       </property>
+      </column>
+     </widget>
+     <widget class="QPushButton" name="btnAlindi">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>580</y>
+        <width>210</width>
+        <height>45</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+      </property>
+      <property name="text">
+       <string>Alındı İşaretle</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="btnAlisverisSil">
+      <property name="geometry">
+       <rect>
+        <x>250</x>
+        <y>580</y>
+        <width>210</width>
+        <height>45</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #b94a48;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #d06462;
+}
+
+QPushButton:pressed {
+    background-color: #963735;
+}</string>
+      </property>
+      <property name="text">
+       <string>Seçileni Sil</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="btnListeTemizle">
+      <property name="geometry">
+       <rect>
+        <x>480</x>
+        <y>580</y>
+        <width>210</width>
+        <height>45</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #b94a48;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #d06462;
+}
+
+QPushButton:pressed {
+    background-color: #963735;
+}</string>
+      </property>
+      <property name="text">
+       <string>Listeyi Temizle</string>
+      </property>
+     </widget>
+     <zorder>btnAlisverisSil</zorder>
+     <zorder>lblAlisverisBaslik</zorder>
+     <zorder>lblAlisverisAciklama</zorder>
+     <zorder>tblAlisveris</zorder>
+     <zorder>btnAlindi</zorder>
+     <zorder>btnListeTemizle</zorder>
+    </widget>
     <widget class="QWidget" name="pageIstatistik"/>
    </widget>
   </widget>

@@ -250,14 +250,13 @@ QPushButton:pressed {
     <property name="geometry">
      <rect>
       <x>250</x>
-      <y>10</y>
+      <y>20</y>
       <width>730</width>
       <height>580</height>
      </rect>
     </property>
     <property name="styleSheet">
-     <string notr="true">
-</string>
+     <string notr="true"/>
     </property>
     <property name="currentIndex">
      <number>0</number>
@@ -297,17 +296,24 @@ font-size: 15px;
 background-color: transparent;</string>
       </property>
       <property name="text">
-       <string>TextLabel</string>
+       <string>Mutfağınızı kolayca yönetin, israfı azaltın.</string>
       </property>
      </widget>
      <widget class="QFrame" name="kartStok">
       <property name="geometry">
        <rect>
-        <x>20</x>
+        <x>30</x>
         <y>120</y>
         <width>210</width>
         <height>140</height>
        </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame#kartStok {
+    background-color: #e8f0e9;
+    border: 1px solid #c9d9cd;
+    border-radius: 12px;
+}</string>
       </property>
       <property name="frameShape">
        <enum>QFrame::StyledPanel</enum>
@@ -315,6 +321,178 @@ background-color: transparent;</string>
       <property name="frameShadow">
        <enum>QFrame::Raised</enum>
       </property>
+      <widget class="QLabel" name="lblStokBaslik">
+       <property name="geometry">
+        <rect>
+         <x>30</x>
+         <y>10</y>
+         <width>190</width>
+         <height>30</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 17px;
+font-weight: bold;
+background-color: transparent;</string>
+       </property>
+       <property name="text">
+        <string>Stoktaki Ürünler</string>
+       </property>
+      </widget>
+      <widget class="QLabel" name="label">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>50</y>
+         <width>190</width>
+         <height>70</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 42px;
+font-weight: bold;
+background-color: transparent;</string>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QFrame" name="kartTarif">
+      <property name="geometry">
+       <rect>
+        <x>250</x>
+        <y>120</y>
+        <width>210</width>
+        <height>140</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame#kartTarif {
+    background-color: #e8f0e9;
+    border: 1px solid #c9d9cd;
+    border-radius: 12px;
+}</string>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <widget class="QLabel" name="lblTarifBaslik">
+       <property name="geometry">
+        <rect>
+         <x>-20</x>
+         <y>10</y>
+         <width>190</width>
+         <height>30</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 17px;
+font-weight: bold;
+background-color: transparent;</string>
+       </property>
+       <property name="text">
+        <string>             Kayıtlı Tarifler</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="lblTarifSayi">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>50</y>
+         <width>190</width>
+         <height>70</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 42px;
+font-weight: bold;
+background-color: transparent;</string>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QFrame" name="kartEksik">
+      <property name="geometry">
+       <rect>
+        <x>480</x>
+        <y>120</y>
+        <width>210</width>
+        <height>140</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame#kartEksik {
+    background-color: #e8f0e9;
+    border: 1px solid #c9d9cd;
+    border-radius: 12px;
+}s</string>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <widget class="QLabel" name="lblEksikBaslik">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>15</y>
+         <width>190</width>
+         <height>30</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 17px;
+font-weight: bold;
+background-color: transparent;</string>
+       </property>
+       <property name="text">
+        <string>Eksik Malzemeler</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="lblEksikSayi">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>50</y>
+         <width>190</width>
+         <height>70</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 42px;
+font-weight: bold;
+background-color: transparent;</string>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+      </widget>
      </widget>
     </widget>
     <widget class="QWidget" name="pageStok"/>

@@ -4,7 +4,8 @@ from PyQt5 import uic
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow,
     QTableWidgetItem, QHeaderView,
-    QAbstractItemView, QMessageBox
+    QAbstractItemView, QMessageBox, QWidget, QLabel,
+    QVBoxLayout, QHBoxLayout, QProgressBar, QScrollArea
 )
 
 from main import Veritabani
@@ -47,7 +48,7 @@ class AnaPencere(QMainWindow):
         )
 
         self.btnIstatistik.clicked.connect(
-            lambda: self.stackedWidget.setCurrentWidget(self.pageIstatistik)
+            self.istatistik_sayfasini_ac
         )
 
         # Stok tablosunun ayarlari
@@ -106,6 +107,7 @@ class AnaPencere(QMainWindow):
         self.tarif_sistemini_hazirla()
         self.eksik_sistemini_hazirla()
         self.alisveris_sistemini_hazirla()
+        self.istatistik_sistemini_hazirla()
 
     # Urunleri listeleme
 
@@ -843,6 +845,55 @@ class AnaPencere(QMainWindow):
             self.veritabani.cursor.execute("DELETE FROM alisveris")
             self.veritabani.baglanti.commit()
             self.alisverisi_listele()
+
+    # ISTATISTIK SISTEMI
+    def istatistik_sistemini_hazirla(self):
+        self.grafik_layout = QVBoxLayout(self.frameGrafik)
+        self.grafik_layout.setContentsMargins(4, 4, 4, 4)
+        self.grafik_layout.setSpacing(4)
+        self.grafik_scroll = QScrollArea(self.frameGrafik)
+        self.grafik_scroll.setWidgetResizable(True)
+        self.grafik_layout.addWidget(self.grafik_scroll)
+        self.btnIstatistikYenile.clicked.connect(self.istatistikleri_yenile)
+        self.istatistikleri_yenile()
+
+    def istatistik_sayfasini_ac(self):
+        self.istatistikleri_yenile()
+        self.stackedWidget.setCurrentWidget(self.pageIstatistik)
+
+    def istatistikleri_yenile(self):
+        cursor = self.veritabani.cursor
+        for etiket, sorgu, parametre in [
+            (self.lblToplamUrunSayi, 'SELECT COUNT(*) FROM urunler', ()),
+            (self.lblToplamTarifSayi, 'SELECT COUNT(*) FROM tarifler', ()),
+            (self.lblAlinacakSayi, 'SELECT COUNT(*) FROM alisveris WHERE durum = ?', ('Alınacak',)),
+            (self.lblAlinanSayi, 'SELECT COUNT(*) FROM alisveris WHERE durum = ?', ('Alındı',))
+        ]:
+            cursor.execute(sorgu, parametre)
+            etiket.setText(str(cursor.fetchone()[0]))
+        cursor.execute('SELECT kategori, COUNT(*) FROM urunler GROUP BY kategori ORDER BY COUNT(*) DESC, kategori')
+        kategoriler = cursor.fetchall()
+        panel = QWidget()
+        duzen = QVBoxLayout(panel)
+        duzen.setContentsMargins(6, 6, 6, 6)
+        if not kategoriler:
+            duzen.addWidget(QLabel('Henüz stok kaydı yok.'))
+        else:
+            en_buyuk = max(sayi for _, sayi in kategoriler)
+            for kategori, sayi in kategoriler:
+                satir = QHBoxLayout()
+                etiket = QLabel(str(kategori))
+                etiket.setMinimumWidth(110)
+                cubuk = QProgressBar()
+                cubuk.setRange(0, en_buyuk)
+                cubuk.setValue(sayi)
+                cubuk.setFormat(str(sayi))
+                cubuk.setStyleSheet('QProgressBar {border: 1px solid #b8c8bc; border-radius: 4px; background: #e5eee7; color: #182d23; text-align: center;} QProgressBar::chunk {background: #638b72; border-radius: 3px;}')
+                satir.addWidget(etiket)
+                satir.addWidget(cubuk, 1)
+                duzen.addLayout(satir)
+        duzen.addStretch()
+        self.grafik_scroll.setWidget(panel)
 
     # Veritabanini kapatma
 

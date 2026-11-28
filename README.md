@@ -22,7 +22,11 @@ Bu uygulama ile mutfak yönetiminin kolaylaştırılması, gereksiz alışveriş
 - Yeni ürün ekleme
 - Ürün bilgilerini güncelleme
 - Ürün silme
-- Ürün arama
+- Ürün adına göre arama
+- Ürün adı ve kategoriye göre birlikte filtreleme
+- Her ürün için minimum stok miktarı belirleme
+- Mevcut miktar minimum stok seviyesine eşit veya daha düşük olduğunda kritik stok uyarısı
+- Sadece kritik stokları görüntüleme
 - Kategori, miktar ve birim bilgilerini kaydetme
 
 ### 3. Tarif Yönetimi
@@ -112,7 +116,7 @@ Uygulamanın temel özellikleri manuel olarak test edilmiştir.
 - İstatistiklerin güncellenmesi
 - Stok yönetiminde hatalı veri girişlerinin kontrolü
 
-Ek sınır durum testlerinin tamamlanması planlanmaktadır.
+Kritik stok tespiti ve stok miktarı artırıldığında durumun Yeterli olarak güncellenmesi manuel olarak test edilmiştir. Kategori filtresi, birleşik filtreleme, kritik stok filtresi, minimum stok değerlerinin kalıcılığı ve diğer ek sınır durum testleri henüz tamamlanmamıştır.
 
 ## 📈 Gelecekte Yapılabilecek Geliştirmeler
 
@@ -141,6 +145,8 @@ Python, PyQt5, Qt Designer ve SQLite kullanılarak geliştirilmiştir.
 ![Ana Sayfa](screenshots/ana_sayfa.png)
 
 ### Stok Yönetimi
+Minimum stok, kritik stok durumu ve kategori filtreleme alanlarını içeren güncel ekran.
+
 ![Stok Yönetimi](screenshots/stok.png)
 
 ### Tarif Yönetimi

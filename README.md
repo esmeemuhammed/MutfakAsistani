@@ -135,3 +135,22 @@ Ek sınır durum testlerinin tamamlanması planlanmaktadır.
 ---
 
 Python, PyQt5, Qt Designer ve SQLite kullanılarak geliştirilmiştir.
+## 📸 Uygulama Ekran Görüntüleri
+
+### Ana Sayfa
+![Ana Sayfa](screenshots/ana_sayfa.png)
+
+### Stok Yönetimi
+![Stok Yönetimi](screenshots/stok.png)
+
+### Tarif Yönetimi
+![Tarif Yönetimi](screenshots/tarifler.png)
+
+### Eksik Malzemeler
+![Eksik Malzemeler](screenshots/eksik_malzemeler.png)
+
+### Alışveriş Listesi
+![Alışveriş Listesi](screenshots/alisveris.png)
+
+### İstatistikler
+![İstatistikler](screenshots/istatistikler.png)

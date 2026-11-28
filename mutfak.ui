@@ -813,7 +813,7 @@ background-color: transparent;</string>
                     </item>
                   </widget>
                 </item>
-                <item row="5" column="0" colspan="1">
+                <item row="7" column="0" colspan="1">
                   <widget class="QPushButton" name="btnUrunEkle">
                     <property name="minimumSize">
                       <size>
@@ -845,7 +845,7 @@ QPushButton:disabled { background: #483e55; color: #b0a5bd; }</string>
                     </property>
                   </widget>
                 </item>
-                <item row="5" column="1" colspan="1">
+                <item row="7" column="1" colspan="1">
                   <widget class="QPushButton" name="btnUrunGuncelle">
                     <property name="minimumSize">
                       <size>
@@ -877,7 +877,7 @@ QPushButton:disabled { background: #483e55; color: #b0a5bd; }</string>
                     </property>
                   </widget>
                 </item>
-                <item row="5" column="2" colspan="1">
+                <item row="7" column="2" colspan="1">
                   <widget class="QPushButton" name="btnUrunSil">
                     <property name="minimumSize">
                       <size>
@@ -909,7 +909,7 @@ QPushButton:disabled { background: #483e55; color: #b0a5bd; }</string>
                     </property>
                   </widget>
                 </item>
-                <item row="5" column="3" colspan="1">
+                <item row="7" column="3" colspan="1">
                   <widget class="QPushButton" name="btnUrunTemizle">
                     <property name="minimumSize">
                       <size>
@@ -941,7 +941,7 @@ QPushButton:disabled { background: #483e55; color: #b0a5bd; }</string>
                     </property>
                   </widget>
                 </item>
-                <item row="6" column="0" colspan="4">
+                <item row="8" column="0" colspan="2">
                   <widget class="QLineEdit" name="txtUrunAra">
                     <property name="styleSheet">
                       <string notr="true">QLineEdit {
@@ -962,7 +962,7 @@ QLineEdit:focus {
                     </property>
                   </widget>
                 </item>
-                <item row="7" column="0" colspan="4">
+                <item row="10" column="0" colspan="4">
                   <widget class="QTableWidget" name="tblUrunler">
                     <property name="styleSheet">
                       <string>QTableWidget {color: #eee7f7; background: #2b2239; alternate-background-color: #30263e; gridline-color: #48365e; selection-background-color: #7952ad; selection-color: white;} QHeaderView::section {background: #382653; color: white; padding: 5px; border: 0px;}</string>
@@ -971,7 +971,7 @@ QLineEdit:focus {
                       <bool>true</bool>
                     </property>
                     <property name="columnCount">
-                      <number>5</number>
+                      <number>7</number>
                     </property>
                     <attribute name="horizontalHeaderDefaultSectionSize">
                       <number>133</number>
@@ -1001,6 +1001,86 @@ QLineEdit:focus {
                         <string>Birim</string>
                       </property>
                     </column>
+                    <column>
+                      <property name="text">
+                        <string>Minimum</string>
+                      </property>
+                    </column>
+                    <column>
+                      <property name="text">
+                        <string>Durum</string>
+                      </property>
+                    </column>
+                  </widget>
+                </item>
+                <item row="5" column="0" colspan="2">
+                  <widget class="QLabel" name="lblMinimumStok">
+                    <property name="styleSheet">
+                      <string notr="true">color: #eee7f7;
+font-size: 15px;
+font-weight: bold;
+background-color: transparent;</string>
+                    </property>
+                    <property name="text">
+                      <string>Minimum stok (seçili birimde)</string>
+                    </property>
+                  </widget>
+                </item>
+                <item row="6" column="0" colspan="2">
+                  <widget class="QDoubleSpinBox" name="spnMinimumStok">
+                    <property name="styleSheet">
+                      <string notr="true">QDoubleSpinBox {
+    background-color: #2b2239;
+    color: #eee7f7;
+    border: 1px solid #66547d;
+    border-radius: 8px;
+    padding-left: 10px;
+    font-size: 14px;
+}</string>
+                    </property>
+                    <property name="maximum">
+                      <double>999999.000000000000000</double>
+                    </property>
+                    <property name="singleStep">
+                      <double>0.5</double>
+                    </property>
+                  </widget>
+                </item>
+                <item row="6" column="2" colspan="2">
+                  <widget class="QLabel" name="lblKritikStok">
+                    <property name="styleSheet">
+                      <string notr="true">color: #eee7f7;
+font-size: 15px;
+font-weight: bold;
+background-color: transparent;</string>
+                    </property>
+                    <property name="text">
+                      <string>Kritik stok: 0 ürün</string>
+                    </property>
+                  </widget>
+                </item>
+                <item row="8" column="2" colspan="2">
+                  <widget class="QComboBox" name="cmbKategoriFiltre">
+                    <property name="styleSheet">
+                      <string notr="true">QComboBox {
+    background-color: #2b2239;
+    color: #eee7f7;
+    border: 1px solid #66547d;
+    border-radius: 8px;
+    padding-left: 10px;
+    font-size: 14px;
+}</string>
+                    </property>
+                  </widget>
+                </item>
+                <item row="9" column="0" colspan="4">
+                  <widget class="QCheckBox" name="chkKritik">
+                    <property name="text">
+                      <string>Sadece kritik stokları göster</string>
+                    </property>
+                    <property name="styleSheet">
+                      <string>color: #eee7f7;</string>
+                    </property>
                   </widget>
                 </item>
               </layout>

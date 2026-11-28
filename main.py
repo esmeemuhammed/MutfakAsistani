@@ -51,15 +51,19 @@ class Veritabani:
             )
         """)
 
+        # Eski veritabanlarini kayit silmeden guncelle.
+        self.cursor.execute("PRAGMA table_info(urunler)")
+        if "minimum_stok" not in [sutun[1] for sutun in self.cursor.fetchall()]:
+            self.cursor.execute("ALTER TABLE urunler ADD COLUMN minimum_stok REAL NOT NULL DEFAULT 0")
         self.baglanti.commit()
 
-    def ekle(self, ad, kategori, miktar, birim):
+    def ekle(self, ad, kategori, miktar, birim, minimum_stok=0):
 
         self.cursor.execute("""
             INSERT INTO urunler
-            (ad, kategori, miktar, birim)
-            VALUES (?, ?, ?, ?)
-        """, (ad, kategori, miktar, birim))
+            (ad, kategori, miktar, birim, minimum_stok)
+            VALUES (?, ?, ?, ?, ?)
+        """, (ad, kategori, miktar, birim, minimum_stok))
 
         self.baglanti.commit()
 
@@ -73,14 +77,14 @@ class Veritabani:
 
         return self.cursor.fetchall()
 
-    def guncelle(self, urun_id, ad, kategori, miktar, birim):
+    def guncelle(self, urun_id, ad, kategori, miktar, birim, minimum_stok=None):
 
         self.cursor.execute("""
             UPDATE urunler
             SET ad = ?, kategori = ?,
-                miktar = ?, birim = ?
+                miktar = ?, birim = ?, minimum_stok = COALESCE(?, minimum_stok)
             WHERE id = ?
-        """, (ad, kategori, miktar, birim, urun_id))
+        """, (ad, kategori, miktar, birim, minimum_stok, urun_id))
 
         self.baglanti.commit()
 

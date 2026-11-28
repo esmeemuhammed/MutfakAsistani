@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from PyQt5 import uic
 from PyQt5.QtCore import Qt, QEvent
+from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow,
     QTableWidgetItem, QHeaderView,
@@ -54,10 +55,10 @@ class AnaPencere(QMainWindow):
 
         # Stok tablosunun ayarlari
 
-        self.tblUrunler.setColumnCount(5)
+        self.tblUrunler.setColumnCount(7)
 
         self.tblUrunler.setHorizontalHeaderLabels([
-            "ID", "Ürün", "Kategori", "Miktar", "Birim"
+            "ID", "Ürün", "Kategori", "Miktar", "Birim", "Minimum", "Durum"
         ])
 
         self.tblUrunler.horizontalHeader().setSectionResizeMode(
@@ -104,6 +105,12 @@ class AnaPencere(QMainWindow):
             self.urun_ara
         )
 
+        self.cmbKategoriFiltre.addItem("Tüm Kategoriler", None)
+        for i in range(self.cmbKategori.count()):
+            kategori = self.cmbKategori.itemText(i)
+            self.cmbKategoriFiltre.addItem(kategori, kategori)
+        self.cmbKategoriFiltre.currentIndexChanged.connect(self.urun_ara)
+        self.chkKritik.stateChanged.connect(self.urun_ara)
         self.urunleri_listele()
         self.tarif_sistemini_hazirla()
         self.eksik_sistemini_hazirla()
@@ -115,7 +122,13 @@ class AnaPencere(QMainWindow):
 
     def urunleri_listele(self):
 
-        urunler = self.veritabani.listele()
+        self.veritabani.cursor.execute("SELECT id, ad, kategori, miktar, birim, minimum_stok FROM urunler ORDER BY id")
+        urunler = self.veritabani.cursor.fetchall()
+        kritik_sayi = 0
+        for urun in urunler:
+            kategori = urun[2]
+            if self.cmbKategoriFiltre.findData(kategori) == -1:
+                self.cmbKategoriFiltre.addItem(kategori, kategori)
 
         self.tblUrunler.setRowCount(0)
 
@@ -125,7 +138,9 @@ class AnaPencere(QMainWindow):
 
             self.tblUrunler.insertRow(satir)
 
-            for sutun, bilgi in enumerate(urun):
+            kritik = urun[3] <= urun[5]
+            kritik_sayi += int(kritik)
+            for sutun, bilgi in enumerate((*urun, "Kritik" if kritik else "Yeterli")):
 
                 self.tblUrunler.setItem(
                     satir,
@@ -133,6 +148,8 @@ class AnaPencere(QMainWindow):
                     QTableWidgetItem(str(bilgi))
                 )
 
+            self.tblUrunler.item(satir, 6).setForeground(QColor("#ff9090" if kritik else "#b5ef43"))
+        self.lblKritikStok.setText(f"Kritik stok: {kritik_sayi} ürün")
         self.lblStokSayi.setText(str(len(urunler)))
 
         self.urun_ara()
@@ -161,7 +178,7 @@ class AnaPencere(QMainWindow):
             return
 
         self.veritabani.ekle(
-            ad, kategori, miktar, birim
+            ad, kategori, miktar, birim, self.spnMinimumStok.value()
         )
 
         self.urunleri_listele()
@@ -190,6 +207,8 @@ class AnaPencere(QMainWindow):
         self.cmbBirim.setCurrentText(
             self.tblUrunler.item(satir, 4).text()
         )
+
+        self.spnMinimumStok.setValue(float(self.tblUrunler.item(satir, 5).text()))
 
     # Urun guncelleme
 
@@ -223,7 +242,7 @@ class AnaPencere(QMainWindow):
             return
 
         self.veritabani.guncelle(
-            urun_id, ad, kategori, miktar, birim
+            urun_id, ad, kategori, miktar, birim, self.spnMinimumStok.value()
         )
 
         self.urunleri_listele()
@@ -275,28 +294,17 @@ class AnaPencere(QMainWindow):
     # Urun arama
 
     def urun_ara(self):
-
-        aranan = self.txtUrunAra.text().strip().casefold()
-
+        aranan = self.ad_duzenle(self.txtUrunAra.text())
+        kategori = self.cmbKategoriFiltre.currentData()
+        sadece_kritik = self.chkKritik.isChecked()
         self.form_temizle()
-
         for satir in range(self.tblUrunler.rowCount()):
-
-            urun_adi = self.tblUrunler.item(
-                satir, 1
-            ).text().casefold()
-
-            if aranan in urun_adi:
-
-                self.tblUrunler.setRowHidden(
-                    satir, False
-                )
-
-            else:
-
-                self.tblUrunler.setRowHidden(
-                    satir, True
-                )
+            ad = self.ad_duzenle(self.tblUrunler.item(satir, 1).text())
+            urun_kategori = self.tblUrunler.item(satir, 2).text()
+            kritik = self.tblUrunler.item(satir, 6).text() == "Kritik"
+            uygun = (aranan in ad and (kategori is None or kategori == urun_kategori)
+                     and (not sadece_kritik or kritik))
+            self.tblUrunler.setRowHidden(satir, not uygun)
 
     # Form temizleme
 
@@ -305,6 +313,7 @@ class AnaPencere(QMainWindow):
         self.txtUrunAdi.clear()
         self.cmbKategori.setCurrentIndex(0)
         self.spnMiktar.setValue(0)
+        self.spnMinimumStok.setValue(0)
         self.cmbBirim.setCurrentIndex(0)
         self.tblUrunler.clearSelection()
 

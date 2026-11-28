@@ -1,4 +1,4 @@
-
+import json
 from pathlib import Path
 from PyQt5 import uic
 from PyQt5.QtWidgets import (
@@ -103,6 +103,7 @@ class AnaPencere(QMainWindow):
         )
 
         self.urunleri_listele()
+        self.tarif_sistemini_hazirla()
 
     # Urunleri listeleme
 
@@ -309,6 +310,323 @@ class AnaPencere(QMainWindow):
         self.spnMiktar.setValue(0)
         self.cmbBirim.setCurrentIndex(0)
         self.tblUrunler.clearSelection()
+
+    def tarif_sistemini_hazirla(self):
+        self.secilen_tarif = None
+        self.veritabani.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS tarifler (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ad TEXT NOT NULL,
+                malzemeler TEXT NOT NULL,
+                hazirlanis TEXT
+            )
+        """)
+        self.veritabani.baglanti.commit()
+
+        for tablo, basliklar in [
+            (self.tblMalzemeler, ["Malzeme", "Miktar", "Birim"]),
+            (self.tblTarifler, ["ID", "Tarif Adı"])
+        ]:
+            tablo.setColumnCount(len(basliklar))
+            tablo.setHorizontalHeaderLabels(basliklar)
+            tablo.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+            tablo.setEditTriggers(QAbstractItemView.NoEditTriggers)
+            tablo.setSelectionBehavior(QAbstractItemView.SelectRows)
+            tablo.setSelectionMode(QAbstractItemView.SingleSelection)
+
+        self.btnMalzemeEkle.clicked.connect(self.malzeme_ekle)
+        self.btnMalzemeSil.clicked.connect(self.malzeme_sil)
+        self.btnTarifKaydet.clicked.connect(self.tarif_kaydet)
+        self.btnTarifGuncelle.clicked.connect(self.tarif_guncelle)
+        self.btnTarifSil.clicked.connect(self.tarif_sil)
+        self.btnTarifTemizle.clicked.connect(self.tarif_form_temizle)
+        self.tblTarifler.cellClicked.connect(self.tarif_sec)
+        self.tarifleri_listele()
+        self.tarif_form_temizle()
+
+    # MALZEME EKLEME
+
+    def malzeme_ekle(self):
+
+        ad = self.txtMalzemeAdi.text().strip()
+
+        if not ad or self.spnMalzemeMiktar.value() <= 0:
+
+            QMessageBox.warning(
+                self, "Uyarı",
+                "Malzeme adı ve pozitif miktar giriniz."
+            )
+
+            return
+
+        satir = self.tblMalzemeler.rowCount()
+
+        self.tblMalzemeler.insertRow(satir)
+
+        bilgiler = [
+            ad,
+            str(self.spnMalzemeMiktar.value()),
+            self.cmbMalzemeBirim.currentText()
+        ]
+
+        for sutun, bilgi in enumerate(bilgiler):
+
+            self.tblMalzemeler.setItem(
+                satir, sutun,
+                QTableWidgetItem(bilgi)
+            )
+
+        self.txtMalzemeAdi.clear()
+        self.spnMalzemeMiktar.setValue(0)
+
+    # MALZEME SILME
+
+    def malzeme_sil(self):
+
+        secilenler = (
+            self.tblMalzemeler.selectionModel()
+            .selectedRows()
+        )
+
+        if secilenler:
+
+            self.tblMalzemeler.removeRow(
+                secilenler[0].row()
+            )
+
+    # MALZEMELERI LISTEYE ALMA
+
+    def malzemeleri_al(self):
+
+        malzemeler = []
+
+        for satir in range(
+            self.tblMalzemeler.rowCount()
+        ):
+
+            malzeme = {
+                "ad": self.tblMalzemeler.item(
+                    satir, 0
+                ).text(),
+
+                "miktar": float(
+                    self.tblMalzemeler.item(
+                        satir, 1
+                    ).text()
+                ),
+
+                "birim": self.tblMalzemeler.item(
+                    satir, 2
+                ).text()
+            }
+
+            malzemeler.append(malzeme)
+
+        return malzemeler
+
+    # TARIF KAYDETME
+
+    def tarif_kaydet(self):
+
+        ad = self.txtTarifAdi.text().strip()
+        malzemeler = self.malzemeleri_al()
+
+        if not ad or not malzemeler:
+
+            QMessageBox.warning(
+                self, "Uyarı",
+                "Yemek adı ve malzeme ekleyiniz."
+            )
+
+            return
+
+        self.veritabani.cursor.execute("""
+            INSERT INTO tarifler
+            (ad, malzemeler, hazirlanis)
+            VALUES (?, ?, ?)
+        """, (
+            ad,
+            json.dumps(
+                malzemeler, ensure_ascii=False
+            ),
+            self.txtHazirlanis.toPlainText()
+        ))
+
+        self.veritabani.baglanti.commit()
+
+        self.tarifleri_listele()
+        self.tarif_form_temizle()
+
+        QMessageBox.information(
+            self, "Başarılı",
+            "Tarif kaydedildi."
+        )
+
+    # TARIFLERI LISTELEME
+
+    def tarifleri_listele(self):
+
+        self.tblTarifler.setRowCount(0)
+
+        self.veritabani.cursor.execute("""
+            SELECT id, ad, malzemeler
+            FROM tarifler
+            ORDER BY id
+        """)
+
+        tarifler = self.veritabani.cursor.fetchall()
+
+        for tarif in tarifler:
+
+            satir = self.tblTarifler.rowCount()
+
+            self.tblTarifler.insertRow(satir)
+
+            self.tblTarifler.setItem(satir, 0, QTableWidgetItem(str(tarif[0])))
+            self.tblTarifler.setItem(satir, 1, QTableWidgetItem(tarif[1]))
+
+        self.lblTarifSayi.setText(str(len(tarifler)))
+
+    # TARIF SECME
+
+    def tarif_sec(self, satir, sutun):
+
+        self.secilen_tarif = (
+            int(self.tblTarifler.item(satir, 0).text())
+        )
+
+        self.veritabani.cursor.execute("""
+            SELECT ad, malzemeler, hazirlanis
+            FROM tarifler
+            WHERE id = ?
+        """, (self.secilen_tarif,))
+
+        tarif = self.veritabani.cursor.fetchone()
+
+        if tarif is None:
+            return
+
+        self.txtTarifAdi.setText(tarif[0])
+
+        self.txtHazirlanis.setPlainText(
+            tarif[2] or ""
+        )
+
+        self.tblMalzemeler.setRowCount(0)
+
+        for malzeme in json.loads(tarif[1]):
+
+            satir = self.tblMalzemeler.rowCount()
+
+            self.tblMalzemeler.insertRow(satir)
+
+            bilgiler = [
+                malzeme["ad"],
+                str(malzeme["miktar"]),
+                malzeme["birim"]
+            ]
+
+            for sutun, bilgi in enumerate(bilgiler):
+
+                self.tblMalzemeler.setItem(
+                    satir, sutun,
+                    QTableWidgetItem(bilgi)
+                )
+
+    # TARIF GUNCELLEME
+
+    def tarif_guncelle(self):
+
+        if self.secilen_tarif is None:
+
+            QMessageBox.warning(
+                self, "Uyarı",
+                "Önce bir tarif seçiniz."
+            )
+
+            return
+
+        ad = self.txtTarifAdi.text().strip()
+        malzemeler = self.malzemeleri_al()
+
+        if not ad or not malzemeler:
+
+            QMessageBox.warning(
+                self, "Uyarı",
+                "Yemek adı ve malzeme boş olamaz."
+            )
+
+            return
+
+        self.veritabani.cursor.execute("""
+            UPDATE tarifler
+            SET ad = ?,
+                malzemeler = ?,
+                hazirlanis = ?
+            WHERE id = ?
+        """, (
+            ad,
+            json.dumps(
+                malzemeler, ensure_ascii=False
+            ),
+            self.txtHazirlanis.toPlainText(),
+            self.secilen_tarif
+        ))
+
+        self.veritabani.baglanti.commit()
+
+        self.tarifleri_listele()
+        self.tarif_form_temizle()
+
+        QMessageBox.information(
+            self, "Başarılı",
+            "Tarif güncellendi."
+        )
+
+    # TARIF SILME
+
+    def tarif_sil(self):
+
+        if self.secilen_tarif is None:
+
+            QMessageBox.warning(
+                self, "Uyarı",
+                "Önce bir tarif seçiniz."
+            )
+
+            return
+
+        cevap = QMessageBox.question(
+            self, "Silme Onayı",
+            "Tarifi silmek istediğinizden emin misiniz?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if cevap == QMessageBox.Yes:
+
+            self.veritabani.cursor.execute("""
+                DELETE FROM tarifler
+                WHERE id = ?
+            """, (self.secilen_tarif,))
+
+            self.veritabani.baglanti.commit()
+
+            self.tarifleri_listele()
+            self.tarif_form_temizle()
+
+    # FORM TEMIZLEME
+
+    def tarif_form_temizle(self):
+
+        self.txtTarifAdi.clear()
+        self.txtMalzemeAdi.clear()
+        self.txtHazirlanis.clear()
+        self.tblMalzemeler.setRowCount(0)
+        self.spnMalzemeMiktar.setValue(0)
+        self.cmbMalzemeBirim.setCurrentIndex(0)
+        self.tblTarifler.clearSelection()
+        self.secilen_tarif = None
 
     # Veritabanini kapatma
 

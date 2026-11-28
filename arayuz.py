@@ -43,7 +43,7 @@ class AnaPencere(QMainWindow):
         )
 
         self.btnAlisveris.clicked.connect(
-            lambda: self.stackedWidget.setCurrentWidget(self.pageAlisveris)
+            self.alisveris_sayfasini_ac
         )
 
         self.btnIstatistik.clicked.connect(
@@ -105,6 +105,7 @@ class AnaPencere(QMainWindow):
         self.urunleri_listele()
         self.tarif_sistemini_hazirla()
         self.eksik_sistemini_hazirla()
+        self.alisveris_sistemini_hazirla()
 
     # Urunleri listeleme
 
@@ -652,7 +653,7 @@ class AnaPencere(QMainWindow):
         self.tblEksikMalzemeler.setRowCount(0)
         self.lblEksikSonuc.setText("Henüz kontrol yapılmadı.")
         self.lblEksikSayi.setText("0")
-        # Alisveris listesi bir sonraki asamada baglanacak.
+        # Yeni kontrol yapilana kadar aktarim kapali.
         self.btnAlisveriseEkle.setEnabled(False)
 
     def eksik_tarifleri_yukle(self):
@@ -733,9 +734,115 @@ class AnaPencere(QMainWindow):
             for sutun, bilgi in enumerate(sonuc):
                 metin = f"{bilgi:.8f}".rstrip("0").rstrip(".") if isinstance(bilgi, float) else str(bilgi)
                 self.tblEksikMalzemeler.setItem(satir, sutun, QTableWidgetItem(metin))
+        self.btnAlisveriseEkle.setEnabled(bool(self.eksik_sonuclar))
         sayi = len(self.eksik_sonuclar)
         self.lblEksikSayi.setText(str(sayi))
         self.lblEksikSonuc.setText(f"{sayi} çeşit malzeme eksik." if sayi else "Tüm malzemeler yeterli!")
+
+    # ALISVERIS LISTESI SISTEMI
+
+    def alisveris_sistemini_hazirla(self):
+        self.veritabani.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS alisveris (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ad TEXT NOT NULL,
+                miktar REAL NOT NULL,
+                birim TEXT NOT NULL,
+                durum TEXT NOT NULL DEFAULT 'Alınacak'
+            )
+        """)
+        self.veritabani.baglanti.commit()
+        tablo = self.tblAlisveris
+        tablo.setColumnCount(4)
+        tablo.setHorizontalHeaderLabels(["Malzeme", "Miktar", "Birim", "Durum"])
+        tablo.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        tablo.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        tablo.setSelectionBehavior(QAbstractItemView.SelectRows)
+        tablo.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.btnAlisveriseEkle.clicked.connect(self.alisverise_ekle)
+        self.btnAlindi.clicked.connect(self.alisveris_alindi)
+        self.btnAlisverisSil.clicked.connect(self.alisveris_sil)
+        self.btnListeTemizle.clicked.connect(self.alisveris_temizle)
+        self.alisverisi_listele()
+
+    def alisveris_sayfasini_ac(self):
+        self.alisverisi_listele()
+        self.stackedWidget.setCurrentWidget(self.pageAlisveris)
+
+    def alisverisi_listele(self):
+        self.veritabani.cursor.execute(
+            "SELECT id, ad, miktar, birim, durum FROM alisveris ORDER BY id")
+        kayitlar = self.veritabani.cursor.fetchall()
+        self.alisveris_idleri = []
+        self.tblAlisveris.setRowCount(0)
+        for kayit_id, ad, miktar, birim, durum in kayitlar:
+            satir = self.tblAlisveris.rowCount()
+            self.tblAlisveris.insertRow(satir)
+            self.alisveris_idleri.append(kayit_id)
+            for sutun, bilgi in enumerate([ad, f"{miktar:.8f}".rstrip("0").rstrip("."), birim, durum]):
+                self.tblAlisveris.setItem(satir, sutun, QTableWidgetItem(bilgi))
+
+    def alisverise_ekle(self):
+        if not self.eksik_sonuclar:
+            return
+        cursor = self.veritabani.cursor
+        for ad, _, _, eksik, birim in self.eksik_sonuclar:
+            tur, katsayi = self.birim_bilgisi(birim)
+            cursor.execute("SELECT id, ad, miktar, birim FROM alisveris WHERE durum = ?", ("Alınacak",))
+            eslesen = None
+            for kayit_id, eski_ad, eski_miktar, eski_birim in cursor.fetchall():
+                eski_tur, eski_katsayi = self.birim_bilgisi(eski_birim)
+                if self.ad_duzenle(ad) == self.ad_duzenle(eski_ad) and tur == eski_tur:
+                    eslesen = (kayit_id, eski_miktar, eski_katsayi)
+                    break
+            if eslesen is None:
+                cursor.execute("INSERT INTO alisveris (ad, miktar, birim, durum) VALUES (?, ?, ?, ?)",
+                               (ad, eksik, birim, "Alınacak"))
+            else:
+                kayit_id, eski_miktar, eski_katsayi = eslesen
+                # Tekrar tiklamak miktari ikiye katlamaz.
+                miktar = max(eski_miktar, round(eksik * katsayi / eski_katsayi, 8))
+                cursor.execute("UPDATE alisveris SET miktar = ? WHERE id = ?", (miktar, kayit_id))
+        self.veritabani.baglanti.commit()
+        self.alisverisi_listele()
+        QMessageBox.information(self, "Başarılı", "Eksik malzemeler alışveriş listesine aktarıldı.")
+        self.alisveris_sayfasini_ac()
+
+    def alisveris_secili_id(self):
+        secilen = self.tblAlisveris.selectionModel().selectedRows()
+        if not secilen:
+            QMessageBox.warning(self, "Uyarı", "Lütfen bir malzeme seçiniz.")
+            return None
+        return self.alisveris_idleri[secilen[0].row()]
+
+    def alisveris_alindi(self):
+        kayit_id = self.alisveris_secili_id()
+        if kayit_id is None:
+            return
+        self.veritabani.cursor.execute("UPDATE alisveris SET durum = ? WHERE id = ?", ("Alındı", kayit_id))
+        self.veritabani.baglanti.commit()
+        self.alisverisi_listele()
+
+    def alisveris_sil(self):
+        kayit_id = self.alisveris_secili_id()
+        if kayit_id is None:
+            return
+        cevap = QMessageBox.question(self, "Silme Onayı", "Seçili malzeme silinsin mi?",
+                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if cevap == QMessageBox.Yes:
+            self.veritabani.cursor.execute("DELETE FROM alisveris WHERE id = ?", (kayit_id,))
+            self.veritabani.baglanti.commit()
+            self.alisverisi_listele()
+
+    def alisveris_temizle(self):
+        if not self.alisveris_idleri:
+            return
+        cevap = QMessageBox.question(self, "Silme Onayı", "Tüm alışveriş listesi silinsin mi?",
+                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if cevap == QMessageBox.Yes:
+            self.veritabani.cursor.execute("DELETE FROM alisveris")
+            self.veritabani.baglanti.commit()
+            self.alisverisi_listele()
 
     # Veritabanini kapatma
 

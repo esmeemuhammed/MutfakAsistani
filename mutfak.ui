@@ -914,7 +914,7 @@ QHeaderView::section {
 }</string>
       </property>
       <property name="columnCount">
-       <number>6</number>
+       <number>5</number>
       </property>
       <attribute name="horizontalHeaderDefaultSectionSize">
        <number>133</number>
@@ -944,7 +944,6 @@ QHeaderView::section {
         <string>Birim</string>
        </property>
       </column>
-      <column/>
      </widget>
      <widget class="QLineEdit" name="txtUrunAra">
       <property name="geometry">
@@ -1200,7 +1199,7 @@ background-color: transparent;</string>
        <rect>
         <x>20</x>
         <y>230</y>
-        <width>670</width>
+        <width>325</width>
         <height>35</height>
        </rect>
       </property>
@@ -1495,6 +1494,37 @@ QHeaderView::section {
         <string>Tarif Adı</string>
        </property>
       </column>
+     </widget>
+     <widget class="QPushButton" name="btnMalzemeSil">
+      <property name="geometry">
+       <rect>
+        <x>365</x>
+        <y>230</y>
+        <width>325</width>
+        <height>35</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QPushButton {
+    background-color: #b94a48;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #d06462;
+}
+
+QPushButton:pressed {
+    background-color: #963735;
+}</string>
+      </property>
+      <property name="text">
+       <string>Seçili Malzemeyi Sil</string>
+      </property>
      </widget>
     </widget>
     <widget class="QWidget" name="pageEksik">

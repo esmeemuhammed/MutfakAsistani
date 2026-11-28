@@ -533,4 +533,3 @@ class TarifYonetimi(QWidget):
         self.birim.setCurrentIndex(0)
         self.tarif_tablosu.clearSelection()
         self.secilen_tarif = None
-s

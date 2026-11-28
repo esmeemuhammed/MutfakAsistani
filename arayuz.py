@@ -39,7 +39,7 @@ class AnaPencere(QMainWindow):
         )
 
         self.btnEksik.clicked.connect(
-            lambda: self.stackedWidget.setCurrentWidget(self.pageEksik)
+            self.eksik_sayfasini_ac
         )
 
         self.btnAlisveris.clicked.connect(
@@ -104,6 +104,7 @@ class AnaPencere(QMainWindow):
 
         self.urunleri_listele()
         self.tarif_sistemini_hazirla()
+        self.eksik_sistemini_hazirla()
 
     # Urunleri listeleme
 
@@ -130,6 +131,8 @@ class AnaPencere(QMainWindow):
         self.lblStokSayi.setText(str(len(urunler)))
 
         self.urun_ara()
+        if hasattr(self, "eksik_sonuclar"):
+            self.eksik_sonucu_temizle()
 
     # Urun ekleme
 
@@ -486,6 +489,8 @@ class AnaPencere(QMainWindow):
             self.tblTarifler.setItem(satir, 1, QTableWidgetItem(tarif[1]))
 
         self.lblTarifSayi.setText(str(len(tarifler)))
+        if hasattr(self, "eksik_sonuclar"):
+            self.eksik_tarifleri_yukle()
 
     # TARIF SECME
 
@@ -627,6 +632,110 @@ class AnaPencere(QMainWindow):
         self.cmbMalzemeBirim.setCurrentIndex(0)
         self.tblTarifler.clearSelection()
         self.secilen_tarif = None
+
+    # EKSIK MALZEME SISTEMI
+
+    def eksik_sistemini_hazirla(self):
+        self.eksik_sonuclar = []
+        tablo = self.tblEksikMalzemeler
+        tablo.setColumnCount(5)
+        tablo.setHorizontalHeaderLabels(["Malzeme", "Gerekli", "Mevcut", "Eksik", "Birim"])
+        tablo.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        tablo.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        tablo.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.btnEksikKontrol.clicked.connect(self.eksik_kontrol)
+        self.cmbTarifSec.currentIndexChanged.connect(self.eksik_sonucu_temizle)
+        self.eksik_tarifleri_yukle()
+
+    def eksik_sonucu_temizle(self):
+        self.eksik_sonuclar = []
+        self.tblEksikMalzemeler.setRowCount(0)
+        self.lblEksikSonuc.setText("Henüz kontrol yapılmadı.")
+        self.lblEksikSayi.setText("0")
+        # Alisveris listesi bir sonraki asamada baglanacak.
+        self.btnAlisveriseEkle.setEnabled(False)
+
+    def eksik_tarifleri_yukle(self):
+        secim = self.cmbTarifSec.currentData()
+        self.veritabani.cursor.execute("SELECT id, ad FROM tarifler ORDER BY ad")
+        tarifler = self.veritabani.cursor.fetchall()
+        self.cmbTarifSec.blockSignals(True)
+        self.cmbTarifSec.clear()
+        self.cmbTarifSec.addItem("Tarif seçiniz", None)
+        for tarif_id, ad in tarifler:
+            self.cmbTarifSec.addItem(ad, tarif_id)
+        indeks = self.cmbTarifSec.findData(secim)
+        self.cmbTarifSec.setCurrentIndex(max(0, indeks))
+        self.cmbTarifSec.blockSignals(False)
+        self.eksik_sonucu_temizle()
+
+    def eksik_sayfasini_ac(self):
+        self.eksik_tarifleri_yukle()
+        self.stackedWidget.setCurrentWidget(self.pageEksik)
+
+    @staticmethod
+    def ad_duzenle(ad):
+        return " ".join(ad.replace("I", "ı").replace("İ", "i").casefold().split())
+
+    @staticmethod
+    def birim_bilgisi(birim):
+        birimler = {
+            "kg": ("kutle", 1000), "gram": ("kutle", 1),
+            "litre": ("hacim", 1000), "ml": ("hacim", 1),
+            "adet": ("adet", 1)
+        }
+        anahtar = birim.strip().casefold()
+        return birimler.get(anahtar, (anahtar, 1))
+
+    @classmethod
+    def eksikleri_hesapla(cls, malzemeler, urunler):
+        stok = {}
+        for _, ad, _, miktar, birim in urunler:
+            tur, katsayi = cls.birim_bilgisi(birim)
+            anahtar = (cls.ad_duzenle(ad), tur)
+            stok[anahtar] = stok.get(anahtar, 0) + float(miktar) * katsayi
+
+        gerekenler = {}
+        for malzeme in malzemeler:
+            ad, birim = malzeme["ad"], malzeme["birim"]
+            tur, katsayi = cls.birim_bilgisi(birim)
+            anahtar = (cls.ad_duzenle(ad), tur)
+            if anahtar not in gerekenler:
+                gerekenler[anahtar] = [ad, birim, katsayi, 0]
+            gerekenler[anahtar][3] += float(malzeme["miktar"]) * katsayi
+
+        sonuclar = []
+        for anahtar, (ad, birim, katsayi, gerekli) in gerekenler.items():
+            mevcut = stok.get(anahtar, 0)
+            eksik = max(0, gerekli - mevcut)
+            sonuclar.append((ad, round(gerekli / katsayi, 8),
+                             round(mevcut / katsayi, 8),
+                             round(eksik / katsayi, 8), birim))
+        return sonuclar
+
+    def eksik_kontrol(self):
+        self.eksik_sonucu_temizle()
+        tarif_id = self.cmbTarifSec.currentData()
+        if tarif_id is None:
+            QMessageBox.warning(self, "Uyarı", "Lütfen bir tarif seçiniz.")
+            return
+        self.veritabani.cursor.execute(
+            "SELECT malzemeler FROM tarifler WHERE id = ?", (tarif_id,))
+        tarif = self.veritabani.cursor.fetchone()
+        if tarif is None:
+            self.eksik_tarifleri_yukle()
+            return
+        sonuclar = self.eksikleri_hesapla(json.loads(tarif[0]), self.veritabani.listele())
+        self.eksik_sonuclar = [sonuc for sonuc in sonuclar if sonuc[3] > 0]
+        for sonuc in sonuclar:
+            satir = self.tblEksikMalzemeler.rowCount()
+            self.tblEksikMalzemeler.insertRow(satir)
+            for sutun, bilgi in enumerate(sonuc):
+                metin = f"{bilgi:.8f}".rstrip("0").rstrip(".") if isinstance(bilgi, float) else str(bilgi)
+                self.tblEksikMalzemeler.setItem(satir, sutun, QTableWidgetItem(metin))
+        sayi = len(self.eksik_sonuclar)
+        self.lblEksikSayi.setText(str(sayi))
+        self.lblEksikSonuc.setText(f"{sayi} çeşit malzeme eksik." if sayi else "Tüm malzemeler yeterli!")
 
     # Veritabanini kapatma
 

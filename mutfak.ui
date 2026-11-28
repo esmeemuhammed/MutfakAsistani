@@ -242,7 +242,7 @@ QPushButton:pressed {
 }</string>
      </property>
      <property name="text">
-      <string>İstatikler</string>
+      <string>İstatistikler</string>
      </property>
     </widget>
    </widget>
@@ -259,7 +259,7 @@ QPushButton:pressed {
      <string notr="true"/>
     </property>
     <property name="currentIndex">
-     <number>4</number>
+     <number>2</number>
     </property>
     <widget class="QWidget" name="pageAnaSayfa">
      <widget class="QLabel" name="lblHosgeldiniz">
@@ -324,8 +324,8 @@ background-color: transparent;</string>
       <widget class="QLabel" name="lblStokBaslik">
        <property name="geometry">
         <rect>
-         <x>30</x>
-         <y>10</y>
+         <x>10</x>
+         <y>15</y>
          <width>190</width>
          <height>30</height>
         </rect>
@@ -338,6 +338,9 @@ background-color: transparent;</string>
        </property>
        <property name="text">
         <string>Stoktaki Ürünler</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
        </property>
       </widget>
       <widget class="QLabel" name="lblStokSayi">
@@ -388,8 +391,8 @@ background-color: transparent;</string>
       <widget class="QLabel" name="lblTarifBaslik">
        <property name="geometry">
         <rect>
-         <x>-20</x>
-         <y>10</y>
+         <x>10</x>
+         <y>15</y>
          <width>190</width>
          <height>30</height>
         </rect>
@@ -401,7 +404,7 @@ font-weight: bold;
 background-color: transparent;</string>
        </property>
        <property name="text">
-        <string>             Kayıtlı Tarifler</string>
+        <string> Kayıtlı Tarifler</string>
        </property>
        <property name="alignment">
         <set>Qt::AlignCenter</set>
@@ -624,7 +627,7 @@ background-color: transparent;</string>
       </item>
       <item>
        <property name="text">
-        <string>Bakliyet</string>
+        <string>Bakliyat</string>
        </property>
       </item>
       <item>
@@ -748,7 +751,7 @@ background-color: transparent;</string>
       </item>
       <item>
        <property name="text">
-        <string>MI</string>
+        <string>Ml</string>
        </property>
       </item>
       <item>
@@ -911,8 +914,11 @@ QHeaderView::section {
 }</string>
       </property>
       <property name="columnCount">
-       <number>4</number>
+       <number>6</number>
       </property>
+      <attribute name="horizontalHeaderDefaultSectionSize">
+       <number>133</number>
+      </attribute>
       <column>
        <property name="text">
         <string>ID</string>
@@ -930,9 +936,42 @@ QHeaderView::section {
       </column>
       <column>
        <property name="text">
+        <string>Miktar</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
         <string>Birim</string>
        </property>
       </column>
+      <column/>
+     </widget>
+     <widget class="QLineEdit" name="txtUrunAra">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>320</y>
+        <width>670</width>
+        <height>40</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QLineEdit {
+    background-color: white;
+    color: #29483c;
+    border: 1px solid #c9d9cd;
+    border-radius: 8px;
+    padding-left: 10px;
+    font-size: 14px;
+}
+
+QLineEdit:focus {
+    border: 2px solid #426653;
+}</string>
+      </property>
+      <property name="placeholderText">
+       <string>Ürün ara...</string>
+      </property>
      </widget>
     </widget>
     <widget class="QWidget" name="pageTarifler">
@@ -1047,25 +1086,6 @@ QLineEdit:focus {
        <string>Örn: Domates</string>
       </property>
      </widget>
-     <widget class="QLabel" name="lblMalzemeBirim">
-      <property name="geometry">
-       <rect>
-        <x>510</x>
-        <y>150</y>
-        <width>180</width>
-        <height>25</height>
-       </rect>
-      </property>
-      <property name="styleSheet">
-       <string notr="true">color: #29483c;
-font-size: 15px;
-font-weight: bold;
-background-color: transparent;</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
      <widget class="QLabel" name="lblMalzemeMiktar">
       <property name="geometry">
        <rect>
@@ -1111,7 +1131,7 @@ background-color: transparent;</string>
        <double>5.000000000000000</double>
       </property>
      </widget>
-     <widget class="QLabel" name="lblMalzemeBirim_2">
+     <widget class="QLabel" name="lblMalzemeBirim">
       <property name="geometry">
        <rect>
         <x>510</x>
@@ -1166,7 +1186,7 @@ background-color: transparent;</string>
       </item>
       <item>
        <property name="text">
-        <string>MI</string>
+        <string>Ml</string>
        </property>
       </item>
       <item>
@@ -1368,7 +1388,7 @@ QPushButton:pressed {
        <string>Güncelle</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="btnTarifTemizle">
+     <widget class="QPushButton" name="btnTarifSil">
       <property name="geometry">
        <rect>
         <x>360</x>
@@ -1399,7 +1419,7 @@ QPushButton:pressed {
        <string>Sil</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="btnTarifTemizle_2">
+     <widget class="QPushButton" name="btnTarifTemizle">
       <property name="geometry">
        <rect>
         <x>530</x>
@@ -1615,7 +1635,7 @@ QHeaderView::section {
 }</string>
       </property>
       <property name="columnCount">
-       <number>10</number>
+       <number>5</number>
       </property>
       <attribute name="horizontalHeaderDefaultSectionSize">
        <number>133</number>
@@ -1645,11 +1665,6 @@ QHeaderView::section {
         <string>Birim</string>
        </property>
       </column>
-      <column/>
-      <column/>
-      <column/>
-      <column/>
-      <column/>
      </widget>
      <widget class="QLabel" name="lblEksikSonuc">
       <property name="geometry">
@@ -1777,17 +1792,17 @@ QHeaderView::section {
       </attribute>
       <column>
        <property name="text">
-        <string>New Column</string>
-       </property>
-      </column>
-      <column>
-       <property name="text">
         <string>Malzeme</string>
        </property>
       </column>
       <column>
        <property name="text">
         <string>Miktar</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>Birim</string>
        </property>
       </column>
       <column>
@@ -1896,7 +1911,394 @@ QPushButton:pressed {
      <zorder>btnAlindi</zorder>
      <zorder>btnListeTemizle</zorder>
     </widget>
-    <widget class="QWidget" name="pageIstatistik"/>
+    <widget class="QWidget" name="pageIstatistik">
+     <widget class="QLabel" name="lblIstatistikBaslik">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>15</y>
+        <width>670</width>
+        <height>50</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">color: #29483c;
+font-size: 26px;
+font-weight: bold;
+background-color: transparent;</string>
+      </property>
+      <property name="text">
+       <string>İstatistikler</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="lblIstatistikAciklama">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>65</y>
+        <width>670</width>
+        <height>30</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">color: #66786c;
+font-size: 15px;
+background-color: transparent;</string>
+      </property>
+      <property name="text">
+       <string>Mutfağınızın genel durumunu ve alışveriş istatistiklerini inceleyin.</string>
+      </property>
+     </widget>
+     <widget class="QFrame" name="kartToplamUrun">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>115</y>
+        <width>320</width>
+        <height>130</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame {
+    background-color: #e8f0e9;
+    border: 1px solid #c9d9cd;
+    border-radius: 12px;
+}</string>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <widget class="QLabel" name="lblToplamUrunBaslik">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>15</y>
+         <width>300</width>
+         <height>30</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 17px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>Toplam Ürün</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="lblToplamUrunSayi">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>45</y>
+         <width>300</width>
+         <height>70</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 42px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QFrame" name="kartToplamTarif">
+      <property name="geometry">
+       <rect>
+        <x>370</x>
+        <y>115</y>
+        <width>320</width>
+        <height>130</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame {
+    background-color: #e8f0e9;
+    border: 1px solid #c9d9cd;
+    border-radius: 12px;
+}</string>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <widget class="QLabel" name="lblToplamTarifBaslik">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>15</y>
+         <width>300</width>
+         <height>30</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 17px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>Toplam Tarif</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="lblToplamTarifSayi">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>45</y>
+         <width>300</width>
+         <height>70</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 42px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QFrame" name="kartAlinacak">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>265</y>
+        <width>320</width>
+        <height>130</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame {
+    background-color: #e8f0e9;
+    border: 1px solid #c9d9cd;
+    border-radius: 12px;
+}</string>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <widget class="QLabel" name="lblAlinacakBaslik">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>15</y>
+         <width>300</width>
+         <height>30</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 17px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>Alınacak Malzeme</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="lblAlinacakSayi">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>45</y>
+         <width>300</width>
+         <height>70</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 42px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QFrame" name="kartAlinan">
+      <property name="geometry">
+       <rect>
+        <x>370</x>
+        <y>265</y>
+        <width>320</width>
+        <height>130</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame {
+    background-color: #e8f0e9;
+    border: 1px solid #c9d9cd;
+    border-radius: 12px;
+}</string>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <widget class="QLabel" name="lblAlinanBaslik">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>15</y>
+         <width>300</width>
+         <height>30</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 17px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>Alınan Malzeme</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+      <widget class="QLabel" name="lblAlinanSayi">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>45</y>
+         <width>300</width>
+         <height>70</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">color: #29483c;
+font-size: 42px;
+font-weight: bold;
+background-color: transparent;
+border: none;</string>
+       </property>
+       <property name="text">
+        <string>0</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </widget>
+     <widget class="QLabel" name="lblKategoriDagilim">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>410</y>
+        <width>670</width>
+        <height>30</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">color: #29483c;
+font-size: 18px;
+font-weight: bold;
+background-color: transparent;</string>
+      </property>
+      <property name="text">
+       <string>Kategoriye Göre Ürün Dağılımı</string>
+      </property>
+     </widget>
+     <widget class="QFrame" name="frameGrafik">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>450</y>
+        <width>670</width>
+        <height>150</height>
+       </rect>
+      </property>
+      <property name="styleSheet">
+       <string notr="true">QFrame#frameGrafik {
+    background-color: white;
+    border: 1px solid #c9d9cd;
+    border-radius: 10px;
+}</string>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <widget class="QPushButton" name="btnIstatistikYenile">
+       <property name="geometry">
+        <rect>
+         <x>20</x>
+         <y>620</y>
+         <width>670</width>
+         <height>45</height>
+        </rect>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+    background-color: #426653;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #638b72;
+}
+
+QPushButton:pressed {
+    background-color: #29483c;
+}</string>
+       </property>
+       <property name="text">
+        <string>İstatistikleri Yenile</string>
+       </property>
+      </widget>
+     </widget>
+    </widget>
    </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">

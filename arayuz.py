@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from PyQt5 import uic
+from PyQt5.QtCore import Qt, QEvent
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow,
     QTableWidgetItem, QHeaderView,
@@ -108,6 +109,7 @@ class AnaPencere(QMainWindow):
         self.eksik_sistemini_hazirla()
         self.alisveris_sistemini_hazirla()
         self.istatistik_sistemini_hazirla()
+        self.tasarimi_hazirla()
 
     # Urunleri listeleme
 
@@ -147,15 +149,13 @@ class AnaPencere(QMainWindow):
         birim = self.cmbBirim.currentText()
 
         if not ad:
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Lütfen ürün adını giriniz."
             )
             return
 
         if miktar <= 0:
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Miktar sıfırdan büyük olmalıdır."
             )
             return
@@ -167,8 +167,7 @@ class AnaPencere(QMainWindow):
         self.urunleri_listele()
         self.form_temizle()
 
-        QMessageBox.information(
-            self, "Başarılı",
+        self.bilgi_goster("Başarılı",
             "Ürün başarıyla kaydedildi."
         )
 
@@ -201,8 +200,7 @@ class AnaPencere(QMainWindow):
         )
 
         if not secilenler:
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Lütfen güncellenecek ürünü seçiniz."
             )
             return
@@ -219,8 +217,7 @@ class AnaPencere(QMainWindow):
         birim = self.cmbBirim.currentText()
 
         if not ad or miktar <= 0:
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Ürün adı ve miktarı geçerli olmalıdır."
             )
             return
@@ -232,8 +229,7 @@ class AnaPencere(QMainWindow):
         self.urunleri_listele()
         self.form_temizle()
 
-        QMessageBox.information(
-            self, "Başarılı",
+        self.bilgi_goster("Başarılı",
             "Ürün başarıyla güncellendi."
         )
 
@@ -246,8 +242,7 @@ class AnaPencere(QMainWindow):
         )
 
         if not secilenler:
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Lütfen silinecek ürünü seçiniz."
             )
             return
@@ -260,9 +255,7 @@ class AnaPencere(QMainWindow):
 
         urun_adi = self.tblUrunler.item(satir, 1).text()
 
-        cevap = QMessageBox.question(
-            self,
-            "Silme Onayı",
+        cevap = self.onay_goster("Silme Onayı",
             f"{urun_adi} adlı ürünü silmek istediğinizden emin misiniz?",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No
@@ -275,9 +268,7 @@ class AnaPencere(QMainWindow):
             self.urunleri_listele()
             self.form_temizle()
 
-            QMessageBox.information(
-                self,
-                "Başarılı",
+            self.bilgi_goster("Başarılı",
                 "Ürün başarıyla silindi."
             )
 
@@ -358,8 +349,7 @@ class AnaPencere(QMainWindow):
 
         if not ad or self.spnMalzemeMiktar.value() <= 0:
 
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Malzeme adı ve pozitif miktar giriniz."
             )
 
@@ -439,8 +429,7 @@ class AnaPencere(QMainWindow):
 
         if not ad or not malzemeler:
 
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Yemek adı ve malzeme ekleyiniz."
             )
 
@@ -463,8 +452,7 @@ class AnaPencere(QMainWindow):
         self.tarifleri_listele()
         self.tarif_form_temizle()
 
-        QMessageBox.information(
-            self, "Başarılı",
+        self.bilgi_goster("Başarılı",
             "Tarif kaydedildi."
         )
 
@@ -547,8 +535,7 @@ class AnaPencere(QMainWindow):
 
         if self.secilen_tarif is None:
 
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Önce bir tarif seçiniz."
             )
 
@@ -559,8 +546,7 @@ class AnaPencere(QMainWindow):
 
         if not ad or not malzemeler:
 
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Yemek adı ve malzeme boş olamaz."
             )
 
@@ -586,8 +572,7 @@ class AnaPencere(QMainWindow):
         self.tarifleri_listele()
         self.tarif_form_temizle()
 
-        QMessageBox.information(
-            self, "Başarılı",
+        self.bilgi_goster("Başarılı",
             "Tarif güncellendi."
         )
 
@@ -597,15 +582,13 @@ class AnaPencere(QMainWindow):
 
         if self.secilen_tarif is None:
 
-            QMessageBox.warning(
-                self, "Uyarı",
+            self.uyari_goster("Uyarı",
                 "Önce bir tarif seçiniz."
             )
 
             return
 
-        cevap = QMessageBox.question(
-            self, "Silme Onayı",
+        cevap = self.onay_goster("Silme Onayı",
             "Tarifi silmek istediğinizden emin misiniz?",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No
@@ -720,7 +703,7 @@ class AnaPencere(QMainWindow):
         self.eksik_sonucu_temizle()
         tarif_id = self.cmbTarifSec.currentData()
         if tarif_id is None:
-            QMessageBox.warning(self, "Uyarı", "Lütfen bir tarif seçiniz.")
+            self.uyari_goster("Uyarı", "Lütfen bir tarif seçiniz.")
             return
         self.veritabani.cursor.execute(
             "SELECT malzemeler FROM tarifler WHERE id = ?", (tarif_id,))
@@ -807,13 +790,13 @@ class AnaPencere(QMainWindow):
                 cursor.execute("UPDATE alisveris SET miktar = ? WHERE id = ?", (miktar, kayit_id))
         self.veritabani.baglanti.commit()
         self.alisverisi_listele()
-        QMessageBox.information(self, "Başarılı", "Eksik malzemeler alışveriş listesine aktarıldı.")
+        self.bilgi_goster("Başarılı", "Eksik malzemeler alışveriş listesine aktarıldı.")
         self.alisveris_sayfasini_ac()
 
     def alisveris_secili_id(self):
         secilen = self.tblAlisveris.selectionModel().selectedRows()
         if not secilen:
-            QMessageBox.warning(self, "Uyarı", "Lütfen bir malzeme seçiniz.")
+            self.uyari_goster("Uyarı", "Lütfen bir malzeme seçiniz.")
             return None
         return self.alisveris_idleri[secilen[0].row()]
 
@@ -829,7 +812,7 @@ class AnaPencere(QMainWindow):
         kayit_id = self.alisveris_secili_id()
         if kayit_id is None:
             return
-        cevap = QMessageBox.question(self, "Silme Onayı", "Seçili malzeme silinsin mi?",
+        cevap = self.onay_goster("Silme Onayı", "Seçili malzeme silinsin mi?",
                                      QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if cevap == QMessageBox.Yes:
             self.veritabani.cursor.execute("DELETE FROM alisveris WHERE id = ?", (kayit_id,))
@@ -839,7 +822,7 @@ class AnaPencere(QMainWindow):
     def alisveris_temizle(self):
         if not self.alisveris_idleri:
             return
-        cevap = QMessageBox.question(self, "Silme Onayı", "Tüm alışveriş listesi silinsin mi?",
+        cevap = self.onay_goster("Silme Onayı", "Tüm alışveriş listesi silinsin mi?",
                                      QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if cevap == QMessageBox.Yes:
             self.veritabani.cursor.execute("DELETE FROM alisveris")
@@ -874,6 +857,7 @@ class AnaPencere(QMainWindow):
         cursor.execute('SELECT kategori, COUNT(*) FROM urunler GROUP BY kategori ORDER BY COUNT(*) DESC, kategori')
         kategoriler = cursor.fetchall()
         panel = QWidget()
+        panel.setStyleSheet("background-color: #2b2239; color: #eee7f7;")
         duzen = QVBoxLayout(panel)
         duzen.setContentsMargins(6, 6, 6, 6)
         if not kategoriler:
@@ -887,13 +871,85 @@ class AnaPencere(QMainWindow):
                 cubuk = QProgressBar()
                 cubuk.setRange(0, en_buyuk)
                 cubuk.setValue(sayi)
-                cubuk.setFormat(str(sayi))
-                cubuk.setStyleSheet('QProgressBar {border: 1px solid #b8c8bc; border-radius: 4px; background: #e5eee7; color: #182d23; text-align: center;} QProgressBar::chunk {background: #638b72; border-radius: 3px;}')
+                cubuk.setTextVisible(False)
+                cubuk.setStyleSheet('QProgressBar {border: 1px solid #66547d; border-radius: 4px; background: #382653; color: #eee7f7; text-align: center;} QProgressBar::chunk {background: #b5ef43; border-radius: 3px;}')
                 satir.addWidget(etiket)
                 satir.addWidget(cubuk, 1)
+                sayi_etiketi = QLabel(str(sayi))
+                sayi_etiketi.setFixedWidth(30)
+                satir.addWidget(sayi_etiketi)
                 duzen.addLayout(satir)
         duzen.addStretch()
         self.grafik_scroll.setWidget(panel)
+
+    def tasarimi_hazirla(self):
+        self.menu_butonlari = [self.btnAnaSayfa, self.btnStok, self.btnTarifler,
+                              self.btnEksik, self.btnAlisveris, self.btnIstatistik]
+        self.btnHizliStok.clicked.connect(self.btnStok.click)
+        self.btnHizliTarif.clicked.connect(self.btnTarifler.click)
+        self.btnHizliAlisveris.clicked.connect(self.btnAlisveris.click)
+        self.stackedWidget.currentChanged.connect(self.menu_guncelle)
+        self.menu_guncelle(self.stackedWidget.currentIndex())
+        self.kart_hedefleri = {self.kartStok: self.btnStok,
+                              self.kartTarif: self.btnTarifler,
+                              self.kartEksik: self.btnEksik}
+        for kart in self.kart_hedefleri:
+            kart.setCursor(Qt.PointingHandCursor)
+            kart.installEventFilter(self)
+            for etiket in kart.findChildren(QLabel):
+                etiket.setAttribute(Qt.WA_TransparentForMouseEvents)
+
+    def menu_guncelle(self, indeks):
+        for i, buton in enumerate(self.menu_butonlari):
+            buton.setChecked(i == indeks)
+
+    def eventFilter(self, nesne, olay):
+        if olay.type() == QEvent.MouseButtonRelease and olay.button() == Qt.LeftButton:
+            hedef = getattr(self, 'kart_hedefleri', {}).get(nesne)
+            if hedef is not None:
+                hedef.click()
+                return True
+        return super().eventFilter(nesne, olay)
+
+    # Evangelion temali ortak mesaj pencereleri
+    def mesaj_goster(self, simge, baslik, metin, butonlar, varsayilan):
+        mesaj = QMessageBox(self)
+        mesaj.setIcon(simge)
+        mesaj.setWindowTitle(baslik)
+        mesaj.setTextFormat(Qt.PlainText)
+        mesaj.setText(metin)
+        mesaj.setStandardButtons(butonlar)
+        mesaj.setDefaultButton(varsayilan)
+        mesaj.setStyleSheet("""
+            QMessageBox { background-color: #201b2c; color: #eee7f7; }
+            QMessageBox QLabel { background-color: transparent; color: #eee7f7; font-size: 14px; }
+            QMessageBox QPushButton { background-color: #7952ad; color: #ffffff;
+                border: 1px solid #a47af4; border-radius: 6px;
+                min-width: 85px; min-height: 30px; padding: 4px 12px; }
+            QMessageBox QPushButton:hover { background-color: #906bc0; }
+            QMessageBox QPushButton:focus { border: 2px solid #b5ef43; }
+        """)
+        for buton, yazi in [(QMessageBox.Yes, "Evet"),
+                            (QMessageBox.No, "Hayır"),
+                            (QMessageBox.Ok, "Tamam")]:
+            dugme = mesaj.button(buton)
+            if dugme is not None:
+                dugme.setText(yazi)
+        if mesaj.button(QMessageBox.No) is not None:
+            mesaj.setEscapeButton(QMessageBox.No)
+        return mesaj.exec_()
+
+    def uyari_goster(self, baslik, metin):
+        return self.mesaj_goster(QMessageBox.Warning, baslik, metin,
+                                 QMessageBox.Ok, QMessageBox.Ok)
+
+    def bilgi_goster(self, baslik, metin):
+        return self.mesaj_goster(QMessageBox.Information, baslik, metin,
+                                 QMessageBox.Ok, QMessageBox.Ok)
+
+    def onay_goster(self, baslik, metin, butonlar, varsayilan):
+        return self.mesaj_goster(QMessageBox.Question, baslik, metin,
+                                 butonlar, varsayilan)
 
     # Veritabanini kapatma
 
@@ -906,5 +962,5 @@ class AnaPencere(QMainWindow):
 if __name__ == "__main__":
     app = QApplication([])
     pencere = AnaPencere()
-    pencere.show()
+    pencere.showMaximized()
     app.exec_()

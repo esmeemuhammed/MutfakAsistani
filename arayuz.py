@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 from PyQt5 import uic
 from PyQt5.QtCore import Qt, QEvent
@@ -122,8 +121,7 @@ class AnaPencere(QMainWindow):
 
     def urunleri_listele(self):
 
-        self.veritabani.cursor.execute("SELECT id, ad, kategori, miktar, birim, minimum_stok FROM urunler ORDER BY id")
-        urunler = self.veritabani.cursor.fetchall()
+        urunler = self.veritabani.listele()
         kritik_sayi = 0
         for urun in urunler:
             kategori = urun[2]
@@ -316,18 +314,8 @@ class AnaPencere(QMainWindow):
         self.spnMinimumStok.setValue(0)
         self.cmbBirim.setCurrentIndex(0)
         self.tblUrunler.clearSelection()
-
     def tarif_sistemini_hazirla(self):
         self.secilen_tarif = None
-        self.veritabani.cursor.execute("""
-            CREATE TABLE IF NOT EXISTS tarifler (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ad TEXT NOT NULL,
-                malzemeler TEXT NOT NULL,
-                hazirlanis TEXT
-            )
-        """)
-        self.veritabani.baglanti.commit()
 
         for tablo, basliklar in [
             (self.tblMalzemeler, ["Malzeme", "Miktar", "Birim"]),
@@ -347,9 +335,9 @@ class AnaPencere(QMainWindow):
         self.btnTarifSil.clicked.connect(self.tarif_sil)
         self.btnTarifTemizle.clicked.connect(self.tarif_form_temizle)
         self.tblTarifler.cellClicked.connect(self.tarif_sec)
+
         self.tarifleri_listele()
         self.tarif_form_temizle()
-
     # MALZEME EKLEME
 
     def malzeme_ekle(self):
@@ -437,47 +425,40 @@ class AnaPencere(QMainWindow):
         malzemeler = self.malzemeleri_al()
 
         if not ad or not malzemeler:
-
-            self.uyari_goster("Uyarı",
+            self.uyari_goster(
+                "Uyarı",
                 "Yemek adı ve malzeme ekleyiniz."
             )
-
             return
 
-        self.veritabani.cursor.execute("""
-            INSERT INTO tarifler
-            (ad, malzemeler, hazirlanis)
-            VALUES (?, ?, ?)
-        """, (
-            ad,
-            json.dumps(
-                malzemeler, ensure_ascii=False
-            ),
-            self.txtHazirlanis.toPlainText()
-        ))
+        son_tarif = self.veritabani.tarifler.find_one(
+            sort=[("id", -1)]
+        )
 
-        self.veritabani.baglanti.commit()
+        yeni_id = son_tarif["id"] + 1 if son_tarif else 1
+
+        tarif = {
+            "id": yeni_id,
+            "ad": ad,
+            "malzemeler": malzemeler,
+            "hazirlanis": self.txtHazirlanis.toPlainText()
+        }
+
+        self.veritabani.tarifler.insert_one(tarif)
 
         self.tarifleri_listele()
         self.tarif_form_temizle()
 
-        self.bilgi_goster("Başarılı",
+        self.bilgi_goster(
+            "Başarılı",
             "Tarif kaydedildi."
         )
-
     # TARIFLERI LISTELEME
-
     def tarifleri_listele(self):
 
         self.tblTarifler.setRowCount(0)
 
-        self.veritabani.cursor.execute("""
-            SELECT id, ad, malzemeler
-            FROM tarifler
-            ORDER BY id
-        """)
-
-        tarifler = self.veritabani.cursor.fetchall()
+        tarifler = self.veritabani.tarifler.find().sort("id", 1)
 
         for tarif in tarifler:
 
@@ -485,41 +466,46 @@ class AnaPencere(QMainWindow):
 
             self.tblTarifler.insertRow(satir)
 
-            self.tblTarifler.setItem(satir, 0, QTableWidgetItem(str(tarif[0])))
-            self.tblTarifler.setItem(satir, 1, QTableWidgetItem(tarif[1]))
+            self.tblTarifler.setItem(
+                satir, 0,
+                QTableWidgetItem(str(tarif["id"]))
+            )
 
-        self.lblTarifSayi.setText(str(len(tarifler)))
+            self.tblTarifler.setItem(
+                satir, 1,
+                QTableWidgetItem(tarif["ad"])
+            )
+
+        self.lblTarifSayi.setText(
+            str(self.veritabani.tarifler.count_documents({}))
+        )
+
         if hasattr(self, "eksik_sonuclar"):
             self.eksik_tarifleri_yukle()
 
     # TARIF SECME
-
     def tarif_sec(self, satir, sutun):
 
-        self.secilen_tarif = (
-            int(self.tblTarifler.item(satir, 0).text())
+        self.secilen_tarif = int(
+            self.tblTarifler.item(satir, 0).text()
         )
 
-        self.veritabani.cursor.execute("""
-            SELECT ad, malzemeler, hazirlanis
-            FROM tarifler
-            WHERE id = ?
-        """, (self.secilen_tarif,))
-
-        tarif = self.veritabani.cursor.fetchone()
+        tarif = self.veritabani.tarifler.find_one(
+            {"id": self.secilen_tarif}
+        )
 
         if tarif is None:
             return
 
-        self.txtTarifAdi.setText(tarif[0])
+        self.txtTarifAdi.setText(tarif["ad"])
 
         self.txtHazirlanis.setPlainText(
-            tarif[2] or ""
+            tarif.get("hazirlanis", "") or ""
         )
 
         self.tblMalzemeler.setRowCount(0)
 
-        for malzeme in json.loads(tarif[1]):
+        for malzeme in tarif["malzemeler"]:
 
             satir = self.tblMalzemeler.rowCount()
 
@@ -539,83 +525,63 @@ class AnaPencere(QMainWindow):
                 )
 
     # TARIF GUNCELLEME
-
     def tarif_guncelle(self):
 
         if self.secilen_tarif is None:
-
-            self.uyari_goster("Uyarı",
+            self.uyari_goster(
+                "Uyarı",
                 "Önce bir tarif seçiniz."
             )
-
             return
 
         ad = self.txtTarifAdi.text().strip()
         malzemeler = self.malzemeleri_al()
 
         if not ad or not malzemeler:
-
-            self.uyari_goster("Uyarı",
+            self.uyari_goster(
+                "Uyarı",
                 "Yemek adı ve malzeme boş olamaz."
             )
-
             return
 
-        self.veritabani.cursor.execute("""
-            UPDATE tarifler
-            SET ad = ?,
-                malzemeler = ?,
-                hazirlanis = ?
-            WHERE id = ?
-        """, (
-            ad,
-            json.dumps(
-                malzemeler, ensure_ascii=False
-            ),
-            self.txtHazirlanis.toPlainText(),
-            self.secilen_tarif
-        ))
-
-        self.veritabani.baglanti.commit()
+        self.veritabani.tarifler.update_one(
+            {"id": self.secilen_tarif},
+            {
+                "$set": {
+                    "ad": ad,
+                    "malzemeler": malzemeler,
+                    "hazirlanis": self.txtHazirlanis.toPlainText()
+                }
+            }
+        )
 
         self.tarifleri_listele()
         self.tarif_form_temizle()
 
-        self.bilgi_goster("Başarılı",
+        self.bilgi_goster(
+            "Başarılı",
             "Tarif güncellendi."
         )
 
     # TARIF SILME
 
     def tarif_sil(self):
-
         if self.secilen_tarif is None:
-
-            self.uyari_goster("Uyarı",
-                "Önce bir tarif seçiniz."
-            )
-
+            self.uyari_goster("Uyarı", "Önce bir tarif seçiniz.")
             return
 
-        cevap = self.onay_goster("Silme Onayı",
+        cevap = self.onay_goster(
+            "Silme Onayı",
             "Tarifi silmek istediğinizden emin misiniz?",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No
         )
 
         if cevap == QMessageBox.Yes:
-
-            self.veritabani.cursor.execute("""
-                DELETE FROM tarifler
-                WHERE id = ?
-            """, (self.secilen_tarif,))
-
-            self.veritabani.baglanti.commit()
-
+            self.veritabani.tarifler.delete_one({"id": self.secilen_tarif})
             self.tarifleri_listele()
             self.tarif_form_temizle()
-
-    # FORM TEMIZLEME
+            self.bilgi_goster("Başarılı", "Tarif silindi.")
 
     def tarif_form_temizle(self):
 
@@ -652,13 +618,15 @@ class AnaPencere(QMainWindow):
 
     def eksik_tarifleri_yukle(self):
         secim = self.cmbTarifSec.currentData()
-        self.veritabani.cursor.execute("SELECT id, ad FROM tarifler ORDER BY ad")
-        tarifler = self.veritabani.cursor.fetchall()
+        tarifler = self.veritabani.tarifler.find(
+            {}, {"_id": 0, "id": 1, "ad": 1}
+        ).sort("ad", 1)
+
         self.cmbTarifSec.blockSignals(True)
         self.cmbTarifSec.clear()
         self.cmbTarifSec.addItem("Tarif seçiniz", None)
-        for tarif_id, ad in tarifler:
-            self.cmbTarifSec.addItem(ad, tarif_id)
+        for tarif in tarifler:
+            self.cmbTarifSec.addItem(tarif["ad"], tarif["id"])
         indeks = self.cmbTarifSec.findData(secim)
         self.cmbTarifSec.setCurrentIndex(max(0, indeks))
         self.cmbTarifSec.blockSignals(False)
@@ -685,7 +653,7 @@ class AnaPencere(QMainWindow):
     @classmethod
     def eksikleri_hesapla(cls, malzemeler, urunler):
         stok = {}
-        for _, ad, _, miktar, birim in urunler:
+        for _, ad, _, miktar, birim, _ in urunler:
             tur, katsayi = cls.birim_bilgisi(birim)
             anahtar = (cls.ad_duzenle(ad), tur)
             stok[anahtar] = stok.get(anahtar, 0) + float(miktar) * katsayi
@@ -714,38 +682,35 @@ class AnaPencere(QMainWindow):
         if tarif_id is None:
             self.uyari_goster("Uyarı", "Lütfen bir tarif seçiniz.")
             return
-        self.veritabani.cursor.execute(
-            "SELECT malzemeler FROM tarifler WHERE id = ?", (tarif_id,))
-        tarif = self.veritabani.cursor.fetchone()
+
+        tarif = self.veritabani.tarifler.find_one({"id": tarif_id})
         if tarif is None:
             self.eksik_tarifleri_yukle()
             return
-        sonuclar = self.eksikleri_hesapla(json.loads(tarif[0]), self.veritabani.listele())
+
+        sonuclar = self.eksikleri_hesapla(
+            tarif.get("malzemeler", []), self.veritabani.listele()
+        )
         self.eksik_sonuclar = [sonuc for sonuc in sonuclar if sonuc[3] > 0]
+
         for sonuc in sonuclar:
             satir = self.tblEksikMalzemeler.rowCount()
             self.tblEksikMalzemeler.insertRow(satir)
             for sutun, bilgi in enumerate(sonuc):
-                metin = f"{bilgi:.8f}".rstrip("0").rstrip(".") if isinstance(bilgi, float) else str(bilgi)
-                self.tblEksikMalzemeler.setItem(satir, sutun, QTableWidgetItem(metin))
+                metin = (f"{bilgi:.8f}".rstrip("0").rstrip(".")
+                         if isinstance(bilgi, float) else str(bilgi))
+                self.tblEksikMalzemeler.setItem(
+                    satir, sutun, QTableWidgetItem(metin)
+                )
+
         self.btnAlisveriseEkle.setEnabled(bool(self.eksik_sonuclar))
         sayi = len(self.eksik_sonuclar)
         self.lblEksikSayi.setText(str(sayi))
-        self.lblEksikSonuc.setText(f"{sayi} çeşit malzeme eksik." if sayi else "Tüm malzemeler yeterli!")
-
-    # ALISVERIS LISTESI SISTEMI
+        self.lblEksikSonuc.setText(
+            f"{sayi} çeşit malzeme eksik." if sayi else "Tüm malzemeler yeterli!"
+        )
 
     def alisveris_sistemini_hazirla(self):
-        self.veritabani.cursor.execute("""
-            CREATE TABLE IF NOT EXISTS alisveris (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ad TEXT NOT NULL,
-                miktar REAL NOT NULL,
-                birim TEXT NOT NULL,
-                durum TEXT NOT NULL DEFAULT 'Alınacak'
-            )
-        """)
-        self.veritabani.baglanti.commit()
         tablo = self.tblAlisveris
         tablo.setColumnCount(4)
         tablo.setHorizontalHeaderLabels(["Malzeme", "Miktar", "Birim", "Durum"])
@@ -764,42 +729,61 @@ class AnaPencere(QMainWindow):
         self.stackedWidget.setCurrentWidget(self.pageAlisveris)
 
     def alisverisi_listele(self):
-        self.veritabani.cursor.execute(
-            "SELECT id, ad, miktar, birim, durum FROM alisveris ORDER BY id")
-        kayitlar = self.veritabani.cursor.fetchall()
+        kayitlar = self.veritabani.alisveris.find().sort("id", 1)
         self.alisveris_idleri = []
         self.tblAlisveris.setRowCount(0)
-        for kayit_id, ad, miktar, birim, durum in kayitlar:
+
+        for kayit in kayitlar:
             satir = self.tblAlisveris.rowCount()
             self.tblAlisveris.insertRow(satir)
-            self.alisveris_idleri.append(kayit_id)
-            for sutun, bilgi in enumerate([ad, f"{miktar:.8f}".rstrip("0").rstrip("."), birim, durum]):
-                self.tblAlisveris.setItem(satir, sutun, QTableWidgetItem(bilgi))
+            self.alisveris_idleri.append(kayit["id"])
+            miktar = f"{kayit['miktar']:.8f}".rstrip("0").rstrip(".")
+            bilgiler = [kayit["ad"], miktar, kayit["birim"], kayit["durum"]]
+            for sutun, bilgi in enumerate(bilgiler):
+                self.tblAlisveris.setItem(
+                    satir, sutun, QTableWidgetItem(str(bilgi))
+                )
 
     def alisverise_ekle(self):
         if not self.eksik_sonuclar:
             return
-        cursor = self.veritabani.cursor
+
         for ad, _, _, eksik, birim in self.eksik_sonuclar:
             tur, katsayi = self.birim_bilgisi(birim)
-            cursor.execute("SELECT id, ad, miktar, birim FROM alisveris WHERE durum = ?", ("Alınacak",))
             eslesen = None
-            for kayit_id, eski_ad, eski_miktar, eski_birim in cursor.fetchall():
-                eski_tur, eski_katsayi = self.birim_bilgisi(eski_birim)
-                if self.ad_duzenle(ad) == self.ad_duzenle(eski_ad) and tur == eski_tur:
-                    eslesen = (kayit_id, eski_miktar, eski_katsayi)
+
+            bekleyenler = self.veritabani.alisveris.find({"durum": "Alınacak"})
+            for kayit in bekleyenler:
+                eski_tur, eski_katsayi = self.birim_bilgisi(kayit["birim"])
+                if (self.ad_duzenle(ad) == self.ad_duzenle(kayit["ad"])
+                        and tur == eski_tur):
+                    eslesen = (kayit, eski_katsayi)
                     break
+
             if eslesen is None:
-                cursor.execute("INSERT INTO alisveris (ad, miktar, birim, durum) VALUES (?, ?, ?, ?)",
-                               (ad, eksik, birim, "Alınacak"))
+                son_kayit = self.veritabani.alisveris.find_one(sort=[("id", -1)])
+                yeni_id = son_kayit["id"] + 1 if son_kayit and "id" in son_kayit else 1
+                self.veritabani.alisveris.insert_one({
+                    "id": yeni_id,
+                    "ad": ad,
+                    "miktar": float(eksik),
+                    "birim": birim,
+                    "durum": "Alınacak"
+                })
             else:
-                kayit_id, eski_miktar, eski_katsayi = eslesen
-                # Tekrar tiklamak miktari ikiye katlamaz.
-                miktar = max(eski_miktar, round(eksik * katsayi / eski_katsayi, 8))
-                cursor.execute("UPDATE alisveris SET miktar = ? WHERE id = ?", (miktar, kayit_id))
-        self.veritabani.baglanti.commit()
+                kayit, eski_katsayi = eslesen
+                miktar = max(
+                    float(kayit["miktar"]),
+                    round(float(eksik) * katsayi / eski_katsayi, 8)
+                )
+                self.veritabani.alisveris.update_one(
+                    {"id": kayit["id"]}, {"$set": {"miktar": miktar}}
+                )
+
         self.alisverisi_listele()
-        self.bilgi_goster("Başarılı", "Eksik malzemeler alışveriş listesine aktarıldı.")
+        self.bilgi_goster(
+            "Başarılı", "Eksik malzemeler alışveriş listesine aktarıldı."
+        )
         self.alisveris_sayfasini_ac()
 
     def alisveris_secili_id(self):
@@ -813,32 +797,34 @@ class AnaPencere(QMainWindow):
         kayit_id = self.alisveris_secili_id()
         if kayit_id is None:
             return
-        self.veritabani.cursor.execute("UPDATE alisveris SET durum = ? WHERE id = ?", ("Alındı", kayit_id))
-        self.veritabani.baglanti.commit()
+        self.veritabani.alisveris.update_one(
+            {"id": kayit_id}, {"$set": {"durum": "Alındı"}}
+        )
         self.alisverisi_listele()
 
     def alisveris_sil(self):
         kayit_id = self.alisveris_secili_id()
         if kayit_id is None:
             return
-        cevap = self.onay_goster("Silme Onayı", "Seçili malzeme silinsin mi?",
-                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        cevap = self.onay_goster(
+            "Silme Onayı", "Seçili malzeme silinsin mi?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+        )
         if cevap == QMessageBox.Yes:
-            self.veritabani.cursor.execute("DELETE FROM alisveris WHERE id = ?", (kayit_id,))
-            self.veritabani.baglanti.commit()
+            self.veritabani.alisveris.delete_one({"id": kayit_id})
             self.alisverisi_listele()
 
     def alisveris_temizle(self):
         if not self.alisveris_idleri:
             return
-        cevap = self.onay_goster("Silme Onayı", "Tüm alışveriş listesi silinsin mi?",
-                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        cevap = self.onay_goster(
+            "Silme Onayı", "Tüm alışveriş listesi silinsin mi?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+        )
         if cevap == QMessageBox.Yes:
-            self.veritabani.cursor.execute("DELETE FROM alisveris")
-            self.veritabani.baglanti.commit()
+            self.veritabani.alisveris.delete_many({})
             self.alisverisi_listele()
 
-    # ISTATISTIK SISTEMI
     def istatistik_sistemini_hazirla(self):
         self.grafik_layout = QVBoxLayout(self.frameGrafik)
         self.grafik_layout.setContentsMargins(4, 4, 4, 4)
@@ -854,26 +840,35 @@ class AnaPencere(QMainWindow):
         self.stackedWidget.setCurrentWidget(self.pageIstatistik)
 
     def istatistikleri_yenile(self):
-        cursor = self.veritabani.cursor
-        for etiket, sorgu, parametre in [
-            (self.lblToplamUrunSayi, 'SELECT COUNT(*) FROM urunler', ()),
-            (self.lblToplamTarifSayi, 'SELECT COUNT(*) FROM tarifler', ()),
-            (self.lblAlinacakSayi, 'SELECT COUNT(*) FROM alisveris WHERE durum = ?', ('Alınacak',)),
-            (self.lblAlinanSayi, 'SELECT COUNT(*) FROM alisveris WHERE durum = ?', ('Alındı',))
-        ]:
-            cursor.execute(sorgu, parametre)
-            etiket.setText(str(cursor.fetchone()[0]))
-        cursor.execute('SELECT kategori, COUNT(*) FROM urunler GROUP BY kategori ORDER BY COUNT(*) DESC, kategori')
-        kategoriler = cursor.fetchall()
+        self.lblToplamUrunSayi.setText(
+            str(self.veritabani.urunler.count_documents({}))
+        )
+        self.lblToplamTarifSayi.setText(
+            str(self.veritabani.tarifler.count_documents({}))
+        )
+        self.lblAlinacakSayi.setText(
+            str(self.veritabani.alisveris.count_documents({"durum": "Alınacak"}))
+        )
+        self.lblAlinanSayi.setText(
+            str(self.veritabani.alisveris.count_documents({"durum": "Alındı"}))
+        )
+
+        kategoriler = list(self.veritabani.urunler.aggregate([
+            {"$group": {"_id": "$kategori", "sayi": {"$sum": 1}}},
+            {"$sort": {"sayi": -1, "_id": 1}}
+        ]))
+
         panel = QWidget()
         panel.setStyleSheet("background-color: #2b2239; color: #eee7f7;")
         duzen = QVBoxLayout(panel)
         duzen.setContentsMargins(6, 6, 6, 6)
+
         if not kategoriler:
-            duzen.addWidget(QLabel('Henüz stok kaydı yok.'))
+            duzen.addWidget(QLabel("Henüz stok kaydı yok."))
         else:
-            en_buyuk = max(sayi for _, sayi in kategoriler)
-            for kategori, sayi in kategoriler:
+            en_buyuk = max(kayit["sayi"] for kayit in kategoriler)
+            for kayit in kategoriler:
+                kategori, sayi = kayit.get("_id", "Diğer"), kayit["sayi"]
                 satir = QHBoxLayout()
                 etiket = QLabel(str(kategori))
                 etiket.setMinimumWidth(110)
@@ -881,13 +876,18 @@ class AnaPencere(QMainWindow):
                 cubuk.setRange(0, en_buyuk)
                 cubuk.setValue(sayi)
                 cubuk.setTextVisible(False)
-                cubuk.setStyleSheet('QProgressBar {border: 1px solid #66547d; border-radius: 4px; background: #382653; color: #eee7f7; text-align: center;} QProgressBar::chunk {background: #b5ef43; border-radius: 3px;}')
+                cubuk.setStyleSheet(
+                    'QProgressBar {border: 1px solid #66547d; border-radius: 4px; '
+                    'background: #382653; color: #eee7f7; text-align: center;} '
+                    'QProgressBar::chunk {background: #b5ef43; border-radius: 3px;}'
+                )
                 satir.addWidget(etiket)
                 satir.addWidget(cubuk, 1)
                 sayi_etiketi = QLabel(str(sayi))
                 sayi_etiketi.setFixedWidth(30)
                 satir.addWidget(sayi_etiketi)
                 duzen.addLayout(satir)
+
         duzen.addStretch()
         self.grafik_scroll.setWidget(panel)
 

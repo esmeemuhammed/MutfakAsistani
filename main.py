@@ -1,5 +1,4 @@
-
-import sqlite3
+from pymongo import MongoClient
 from pathlib import Path
 from tarif import TarifYonetimi
 
@@ -32,74 +31,91 @@ QPushButton:hover {
 # 1. VERITABANI SINIFI
 # ==========================
 
+
 class Veritabani:
 
     def __init__(self):
 
-        yol = Path(__file__).resolve().parent / "mutfak.db"
+        # MongoDB sunucusuna bağlan
+        self.baglanti = MongoClient("mongodb://localhost:27017")
 
-        self.baglanti = sqlite3.connect(str(yol))
-        self.cursor = self.baglanti.cursor()
+        # Bağlantıyı kontrol et
+        self.baglanti.admin.command("ping")
 
-        self.cursor.execute("""
-            CREATE TABLE IF NOT EXISTS urunler (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ad TEXT NOT NULL,
-                kategori TEXT NOT NULL,
-                miktar REAL NOT NULL,
-                birim TEXT NOT NULL
-            )
-        """)
+        # Veritabanını seç
+        self.veritabani = self.baglanti["MutfakAsistani"]
 
-        # Eski veritabanlarini kayit silmeden guncelle.
-        self.cursor.execute("PRAGMA table_info(urunler)")
-        if "minimum_stok" not in [sutun[1] for sutun in self.cursor.fetchall()]:
-            self.cursor.execute("ALTER TABLE urunler ADD COLUMN minimum_stok REAL NOT NULL DEFAULT 0")
-        self.baglanti.commit()
+        # Koleksiyonları seç
+        self.urunler = self.veritabani["urunler"]
+        self.tarifler = self.veritabani["tarifler"]
+        self.alisveris = self.veritabani["alisveris"]
+    # Yeni ürün ID'si oluştur
+    def yeni_urun_id(self):
+        son_urun = self.urunler.find_one(
+            {"id": {"$exists": True}},
+            sort=[("id", -1)]
+        )
 
+        if son_urun:
+            return son_urun["id"] + 1
+
+        return 1
+    # Ürün ekleme
     def ekle(self, ad, kategori, miktar, birim, minimum_stok=0):
+        urun = {
+            "id": self.yeni_urun_id(),
+            "ad": ad,
+            "kategori": kategori,
+            "miktar": miktar,
+            "birim": birim,
+            "minimum_stok": minimum_stok
+        }
 
-        self.cursor.execute("""
-            INSERT INTO urunler
-            (ad, kategori, miktar, birim, minimum_stok)
-            VALUES (?, ?, ?, ?, ?)
-        """, (ad, kategori, miktar, birim, minimum_stok))
-
-        self.baglanti.commit()
-
+        self.urunler.insert_one(urun)
+    # Ürün listeleme
     def listele(self):
+       urunler = self.urunler.find({"id": {"$exists": True}}).sort("id", 1)
 
-        self.cursor.execute("""
-            SELECT id, ad, kategori, miktar, birim
-            FROM urunler
-            ORDER BY id
-        """)
-
-        return self.cursor.fetchall()
-
+       return [
+        (
+            urun["id"],
+            urun["ad"],
+            urun["kategori"],
+            urun["miktar"],
+            urun["birim"],
+            urun.get("minimum_stok", 0)
+        )
+        for urun in urunler
+    ]
+    # Ürün güncelleme
     def guncelle(self, urun_id, ad, kategori, miktar, birim, minimum_stok=None):
 
-        self.cursor.execute("""
-            UPDATE urunler
-            SET ad = ?, kategori = ?,
-                miktar = ?, birim = ?, minimum_stok = COALESCE(?, minimum_stok)
-            WHERE id = ?
-        """, (ad, kategori, miktar, birim, minimum_stok, urun_id))
+        bilgiler = {
+            "ad": ad,
+            "kategori": kategori,
+            "miktar": miktar,
+            "birim": birim
+        }
 
-        self.baglanti.commit()
+        if minimum_stok is not None:
+            bilgiler["minimum_stok"] = minimum_stok
 
+        self.urunler.update_one(
+            {"id": urun_id},
+            {"$set": bilgiler}
+        )
+
+    # Ürün silme
     def sil(self, urun_id):
 
-        self.cursor.execute("""
-            DELETE FROM urunler WHERE id = ?
-        """, (urun_id,))
+        self.urunler.delete_one(
+            {"id": urun_id}
+        )
 
-        self.baglanti.commit()
-
+    # Veritabanı bağlantısını kapatma
     def kapat(self):
 
         self.baglanti.close()
-
 
 # ==========================
 # 2. STOK YONETIMI SINIFI

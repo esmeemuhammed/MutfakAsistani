@@ -1,39 +1,34 @@
 # 🍳 Mutfak Asistanı
-
 ### Tarif ve Mutfak Stok Takip Sistemi
 
 ## 📌 Proje Hakkında
 
-Mutfak Asistanı, Görsel Programlama dersi kapsamında geliştirilen bir masaüstü uygulamasıdır.
+Mutfak Asistanı, Görsel Programlama dersi kapsamında Python ve PyQt5 kullanılarak geliştirilmiş bir masaüstü uygulamasıdır.
 
-Projenin amacı, kullanıcıların mutfaklarındaki ürünleri takip etmelerini, yemek tariflerini kaydetmelerini, eksik malzemeleri belirlemelerini ve alışveriş listesi oluşturmalarını sağlamaktır.
+Projenin amacı; kullanıcıların mutfaklarındaki ürünleri takip etmelerini, yemek tariflerini kaydetmelerini, eksik malzemeleri belirlemelerini ve alışveriş listesi oluşturmalarını sağlamaktır.
 
-Bu uygulama ile mutfak yönetiminin kolaylaştırılması, gereksiz alışverişin ve gıda israfının azaltılması hedeflenmektedir.
+Uygulama, mutfak yönetimini kolaylaştırmayı, gereksiz alışverişi azaltmayı ve gıda israfının önlenmesine katkıda bulunmayı hedeflemektedir.
 
 ## 🚀 Projenin Özellikleri
 
 ### 1. Ana Sayfa
-- Stoktaki ürün sayısını görüntüleme
-- Kayıtlı tarif sayısını görüntüleme
-- Eksik malzeme sayısını görüntüleme
+- Stoktaki ürün miktarlarını görüntüleme
+- Kayıtlı tarifleri görüntüleme
 - Diğer bölümlere hızlı erişim
 
 ### 2. Stok Yönetimi
 - Yeni ürün ekleme
-- Ürün bilgilerini güncelleme
-- Ürün silme
+- Ürün bilgilerini güncelleme ve silme
 - Ürün adına göre arama
-- Ürün adı ve kategoriye göre birlikte filtreleme
-- Her ürün için minimum stok miktarı belirleme
-- Mevcut miktar minimum stok seviyesine eşit veya daha düşük olduğunda kritik stok uyarısı
-- Sadece kritik stokları görüntüleme
+- Minimum stok miktarı belirleme
+- Kritik stok durumunu görüntüleme
 - Kategori, miktar ve birim bilgilerini kaydetme
 
 ### 3. Tarif Yönetimi
 - Yeni yemek tarifleri oluşturma
-- Tariflere birden fazla malzeme ekleme
-- Tariflerin hazırlanışını kaydetme
-- Tarif güncelleme ve silme
+- Tariflere malzeme ekleme
+- Tariflerin hazırlanış aşamalarını kaydetme
+- Tarifleri güncelleme ve silme
 
 ### 4. Akıllı Eksik Malzeme Kontrolü
 - Tarif malzemelerini mevcut stokla karşılaştırma
@@ -43,120 +38,122 @@ Bu uygulama ile mutfak yönetiminin kolaylaştırılması, gereksiz alışveriş
 
 ### 5. Alışveriş Listesi
 - Eksik malzemeleri alışveriş listesine aktarma
-- Tekrarlanan aktarımlarda aynı bekleyen malzemenin miktarının gereksiz yere artmasını önleme
+- Aynı malzemenin tekrar eklenmesinde miktar kontrolü
 - Satın alınan malzemeleri işaretleme
-- Seçili malzemeyi silme
+- Seçili öğeyi silme
 - Alışveriş listesini temizleme
 
 ### 6. İstatistikler
 - Toplam ürün sayısı
 - Toplam tarif sayısı
 - Alınacak malzeme sayısı
-- Alınan malzeme sayısı
-- Dinamik kategori dağılım grafikleri
+- Alınmış malzeme sayısı
+- Kategori dağılımını grafiklerle görüntüleme
 
 ## 🛠️ Kullanılan Teknolojiler
 
 | Teknoloji | Kullanım Amacı |
 |---|---|
-| Python 3.10 | Uygulamanın programlanması |
+| Python 3.10 | Uygulama geliştirme |
 | PyQt5 | Grafiksel kullanıcı arayüzü |
 | Qt Designer | Arayüz tasarımı |
-| SQLite | Verilerin kalıcı olarak saklanması |
-| JSON | Tarif malzemelerinin saklanması |
+| MongoDB | Verilerin kalıcı olarak saklanması |
+| PyMongo | Python ile MongoDB bağlantısı |
+| JSON | Yapılandırılmış veri |
 | VS Code | Kod geliştirme ortamı |
 | Git ve GitHub | Sürüm kontrolü |
 
 ## 🎨 Arayüz Tasarımı
 
-Uygulamanın arayüzü Qt Designer kullanılarak hazırlanmıştır.
+Uygulamanın arayüzü Qt Designer ve PyQt5 kullanılarak oluşturulmuştur.
 
-Evangelion renk paletinden ilham alınarak koyu mor ve yeşil tonları tercih edilmiştir. Kullanıcı dostu bir tasarım oluşturmak amacıyla menü butonları, bilgi kartları, grafikler ve Türkçe mesaj pencereleri kullanılmıştır.
+Evangelion renk paletinden ilham alınarak koyu mor ve yeşil tonları tercih edilmiştir. Kullanıcı dostu bir tasarım için menü butonları, bilgi kartları, tablolar ve Türkçe mesaj pencereleri kullanılmıştır.
 
 ## 📂 Proje Dosyaları
 
 | Dosya | Açıklama |
 |---|---|
-| arayuz.py | Ana uygulama ve kullanıcı arayüzü işlemleri |
-| mutfak.ui | Qt Designer arayüz tasarımı |
-| main.py | Veritabanı sınıfı ve önceki stok yönetimi altyapısı |
-| tarif.py | Tarif yönetiminin önceki geliştirme altyapısı |
-| mutfak.db | Uygulama çalıştırıldığında oluşturulan SQLite veritabanı |
-| .gitignore | GitHub'a yüklenmeyecek dosyaların belirlenmesi |
-| README.md | Proje tanıtımı ve kullanım bilgileri |
+| `arayuz.py` | Ana uygulama ve kullanıcı işlemleri |
+| `mutfak.ui` | Qt Designer arayüz tasarımı |
+| `main.py` | MongoDB bağlantısı ve veritabanı işlemleri |
+| `tarif.py` | Tarif yönetimi işlemleri |
+| `README.md` | Proje tanıtımı ve kullanım bilgileri |
 
 ## 💻 Kurulum ve Çalıştırma
 
-Bilgisayarda Python 3.10 kurulu olmalıdır.
+### Gereksinimler
+- Python 3.10
+- MongoDB Server
+- PyQt5
+- PyMongo
 
-PyQt5 kütüphanesini yüklemek için terminalde aşağıdaki komut çalıştırılır:
+### 1. Gerekli paketleri yükleyin
 
 ```bash
-py -3.10 -m pip install PyQt5
+py -3.10 -m pip install PyQt5 pymongo
 ```
 
-Proje klasöründe uygulamayı başlatmak için:
+### 2. MongoDB'yi başlatın
+
+MongoDB Server bilgisayarda kurulu ve çalışır durumda olmalıdır.
+
+Bağlantı adresi:
+
+```text
+mongodb://localhost:27017
+```
+
+Veritabanı adı: `MutfakAsistani`
+
+Koleksiyonlar:
+- `urunler`
+- `tarifler`
+- `alisveris`
+
+### 3. Uygulamayı çalıştırın
+
+Proje klasöründe terminali açıp şu komutu çalıştırın:
 
 ```bash
 py -3.10 arayuz.py
 ```
 
-Veritabanı uygulama tarafından otomatik olarak oluşturulur.
-
 ## 🧪 Test Süreci
 
-Uygulamanın temel özellikleri manuel olarak test edilmiştir.
+Uygulamanın temel özellikleri manuel olarak test edilmiştir:
 
-- Ürün ekleme, güncelleme ve silme
-- Tarif ekleme, güncelleme ve silme
+- Ürün ekleme, listeleme, güncelleme ve silme
+- Tarif ekleme, listeleme, güncelleme ve silme
 - Eksik malzeme hesaplama
-- Birim dönüşümleri
-- Alışveriş listesi işlemleri
-- Verilerin kalıcı olarak saklanması
+- Alışveriş listesine malzeme aktarma
+- Alınan malzemeleri işaretleme
+- MongoDB üzerinde verilerin kalıcı olarak saklanması
 - İstatistiklerin güncellenmesi
-- Stok yönetiminde hatalı veri girişlerinin kontrolü
 
-Kritik stok tespiti ve stok miktarı artırıldığında durumun Yeterli olarak güncellenmesi manuel olarak test edilmiştir. Kategori filtresi, birleşik filtreleme, kritik stok filtresi, minimum stok değerlerinin kalıcılığı ve diğer ek sınır durum testleri henüz tamamlanmamıştır.
+Temel kullanım senaryoları başarıyla test edilmiştir. Kategori filtreleme, birleşik arama ve tüm sınır durumları için ek testler yapılması planlanmaktadır.
 
 ## 📈 Gelecekte Yapılabilecek Geliştirmeler
 
-- Ürünlerin son kullanma tarihlerinin takibi
+- Ürünlerin son kullanma tarihlerini takip etme
 - Son kullanma tarihi yaklaşan ürünler için bildirim sistemi
-- Mevcut malzemelere göre yemek önerileri
-- Kullanıcı hesapları
+- Mevcut stoklara göre yemek önerileri
+- Kullanıcı hesapları ve giriş sistemi
 - Mobil uygulama desteği
 
 ## 🎓 Proje Bilgileri
 
-**Proje Adı:** Mutfak Asistanı
+- **Proje Adı:** Mutfak Asistanı
+- **Ders:** Görsel Programlama
+- **Bölüm:** Yazılım Mühendisliği
+- **Proje Türü:** Masaüstü Uygulaması
+- **Programlama Dili:** Python
+- **Veritabanı:** MongoDB
 
-**Ders:** Görsel Programlama
-
-**Bölüm:** Yazılım Mühendisliği
-
-**Proje Türü:** Masaüstü Uygulaması
-
----
-
-Python, PyQt5, Qt Designer ve SQLite kullanılarak geliştirilmiştir.
 ## 📸 Uygulama Ekran Görüntüleri
 
-### Ana Sayfa
-![Ana Sayfa](screenshots/ana_sayfa.png)
-
-### Stok Yönetimi
-Minimum stok, kritik stok durumu ve kategori filtreleme alanlarını içeren güncel ekran.
-
-![Stok Yönetimi](screenshots/stok.png)
-
-### Tarif Yönetimi
-![Tarif Yönetimi](screenshots/tarifler.png)
-
-### Eksik Malzemeler
-![Eksik Malzemeler](screenshots/eksik_malzemeler.png)
-
-### Alışveriş Listesi
-![Alışveriş Listesi](screenshots/alisveris.png)
-
-### İstatistikler
-![İstatistikler](screenshots/istatistikler.png)
+- Ana Sayfa
+- Stok Yönetimi
+- Tarif Yönetimi
+- Eksik Malzemeler
+- Alışveriş Listesi
+- İstatistikler
